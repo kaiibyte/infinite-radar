@@ -1,0 +1,139 @@
+const API = "https://api.infiniteflight.com/public/v3";
+const AUTH = "https://api.infiniteflight.com/auth/v2";
+const TOKEN_SKEW_MS = 60_000;
+
+let tokenState = { accessToken: "", expiresAt: 0, pending: null };
+const inFlight = new Map();
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+  });
+}
+
+async function getAccessToken(env) {
+  if (tokenState.accessToken && Date.now() < tokenState.expiresAt - TOKEN_SKEW_MS) {
+    return tokenState.accessToken;
+  }
+  if (tokenState.pending) return tokenState.pending;
+  tokenState.pending = (async () => {
+    if (!env.IF_CLIENT_ID || !env.IF_CLIENT_SECRET) {
+      throw new Error("Server-to-server credentials are not configured on this Worker.");
+    }
+    const body = new URLSearchParams({
+      grant_type: "client_credentials",
+      client_id: env.IF_CLIENT_ID,
+      client_secret: env.IF_CLIENT_SECRET,
+    });
+    const response = await fetch(AUTH + "/connect/token", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.access_token) {
+      throw new Error(data.error_description || data.error || `Infinite Flight token request failed (HTTP ${response.status}).`);
+    }
+    tokenState.accessToken = data.access_token;
+    tokenState.expiresAt = Date.now() + Number(data.expires_in || 1800) * 1000;
+    return tokenState.accessToken;
+  })();
+  try {
+    return await tokenState.pending;
+  } finally {
+    tokenState.pending = null;
+  }
+}
+
+function cacheSeconds(path) {
+  if (path === "/sessions") return 60;
+  if (/^\/sessions\/[^/]+\/flights$/.test(path)) return 15;
+  if (/\/route$/.test(path)) return 30;
+  if (/\/flightplan$/.test(path)) return 45;
+  if (/\/atc$/.test(path)) return 15;
+  return 0;
+}
+
+function allowedPath(path, method) {
+  if (method === "GET" && path === "/sessions") return true;
+  if (method === "GET" && /^\/sessions\/[^/]+\/flights$/.test(path)) return true;
+  if (method === "GET" && /^\/sessions\/[^/]+\/flights\/[^/]+\/(route|flightplan)$/.test(path)) return true;
+  if (method === "GET" && /^\/sessions\/[^/]+\/atc$/.test(path)) return true;
+  if (method === "POST" && path === "/users") return true;
+  if (method === "GET" && /^\/users\/[^/]+(\/flights)?$/.test(path)) return true;
+  return false;
+}
+
+async function proxyApi(request, env, url, path) {
+  const method = request.method.toUpperCase();
+  if (!allowedPath(path, method)) return json({ error: "API route not allowed." }, 404);
+
+  const ttl = method === "GET" ? cacheSeconds(path) : 0;
+  const cache = caches.default;
+  const cacheKey = new Request(new URL("/__if_cache" + path + url.search, url.origin), { method: "GET" });
+  if (ttl) {
+    const cached = await cache.match(cacheKey);
+    if (cached) return cached;
+  }
+
+  const key = method + ":" + path + url.search;
+  if (ttl && inFlight.has(key)) return inFlight.get(key).then(r => r.clone());
+
+  const work = (async () => {
+    const accessToken = await getAccessToken(env);
+    const init = {
+      method,
+      headers: { authorization: "Bearer " + accessToken, accept: "application/json" },
+    };
+    if (method === "POST") {
+      init.headers["content-type"] = "application/json";
+      init.body = await request.text();
+    }
+    const upstream = await fetch(API + path + url.search, init);
+    const body = await upstream.text();
+    const headers = { "content-type": upstream.headers.get("content-type") || "application/json" };
+    if (!upstream.ok) {
+      return new Response(body || JSON.stringify({ error: "Infinite Flight API request failed." }), {
+        status: upstream.status,
+        headers: { ...headers, "cache-control": "no-store" },
+      });
+    }
+    const response = new Response(body, {
+      status: 200,
+      headers: { ...headers, "cache-control": ttl ? `public, max-age=${ttl}` : "no-store" },
+    });
+    if (ttl) await cache.put(cacheKey, response.clone());
+    return response;
+  })();
+
+  if (ttl) inFlight.set(key, work);
+  try {
+    return await work;
+  } finally {
+    if (ttl) inFlight.delete(key);
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/health") {
+      const configured = Boolean(env.IF_CLIENT_ID && env.IF_CLIENT_SECRET);
+      return json({ ok: true, configured, mode: "server-to-server" });
+    }
+    if (!url.pathname.startsWith("/api/")) {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return new Response("Infinite Radar assets are not configured.", { status: 503 });
+    }
+    if (request.method !== "GET" && request.method !== "POST") {
+      return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
+    }
+    const path = url.pathname.slice(4) || "/";
+    try {
+      return await proxyApi(request, env, url, path);
+    } catch (error) {
+      return json({ error: error?.message || "Unexpected Worker error." }, 502);
+    }
+  },
+};
