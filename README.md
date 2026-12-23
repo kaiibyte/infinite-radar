@@ -15,7 +15,7 @@ An independent live multiplayer flight tracker for Infinite Flight.
 4. Copy the Client ID into Infinite Radar, save it, then connect and approve.
 5. Select a multiplayer session to view flights.
 
-The app uses the user's own OAuth token. Tokens are held in sessionStorage and live flight data is kept in memory only. The app does not persist, accumulate, or share API data.
+The app uses the user's own OAuth token. Access and refresh tokens are held in sessionStorage and live flight data is kept in memory only. The app requests `offline_access` so it can refresh an expired access token without asking the pilot to sign in again. The app does not persist, accumulate, or share API data.
 
 ## API polling
 - Session list: every 10 minutes.
