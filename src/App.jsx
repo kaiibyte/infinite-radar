@@ -176,10 +176,10 @@ function App() {
       const data = await apiFetch('/sessions');
       const list = Array.isArray(data) ? data : [];
       setSessions(list);
-      if (!sessionId && list.length) setSessionId(list[0].id);
+      setSessionId(current => current || list[0]?.id || '');
       setError('');
     } catch (e) { setError(e.message); }
-  }, [token, apiFetch, sessionId]);
+  }, [token, apiFetch]);
 
   const loadFlights = useCallback(async (id = sessionId) => {
     if (!token || !id) return;
