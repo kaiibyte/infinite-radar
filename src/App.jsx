@@ -6,6 +6,11 @@ import { Activity, Plane, Search, Radio, Layers, X, Crosshair, ChevronRight, Sli
 const POLL_MS = 30000;
 const SERVER_TYPES = [{ value: 'all', label: 'All sessions' }, { value: 'expert', label: 'Expert server' }, { value: 'casual', label: 'Casual server' }, { value: 'training', label: 'Training server' }];
 const COLORS = ['#77d7ff', '#b5a2ff', '#f4bd72', '#79dfb7', '#ff91a5', '#a9c4ff'];
+const FALLBACK_MAP_STYLE = {
+  version: 8,
+  sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap contributors' } },
+  layers: [{ id: 'osm-raster', type: 'raster', source: 'osm' }]
+};
 
 function parseResult(payload) {
   if (payload?.errorCode && payload.errorCode !== 0) throw new Error(payload.message || ('Infinite Flight API error ' + payload.errorCode));
@@ -69,6 +74,7 @@ function App() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showRoutes, setShowRoutes] = useState(true);
   const [mapStyle, setMapStyle] = useState('dark');
+  const [mapFallback, setMapFallback] = useState(false);
   const mapRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(null);
@@ -229,7 +235,8 @@ function App() {
 
   return <div className="radar-app waypoint-shell">
     <Map ref={mapRef} initialViewState={{longitude:112,latitude:22,zoom:2.7}} minZoom={1.5} maxZoom={17}
-      mapStyle={mapStyle==='dark'?'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json':'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'}
+      mapStyle={mapFallback ? FALLBACK_MAP_STYLE : (mapStyle==='dark'?'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json':'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json')}
+      onError={() => { if (!mapFallback) { setMapFallback(true); setNotice('Using backup OpenStreetMap tiles because the primary map style failed to load.'); } }}
       attributionControl dragRotate={false} pitchWithRotate={false} touchPitch={false} cooperativeGestures={false} className="radar-map">
       <NavigationControl position="bottom-right" showCompass={false}/>
       <FitMap mapRef={mapRef} flight={selected}/>
