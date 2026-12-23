@@ -1,66 +1,283 @@
-import { useMemo, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, ZoomControl } from 'react-leaflet';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, ZoomControl, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Activity, Plane, Search, Radio, Layers, Menu, X, Crosshair, ChevronRight, Navigation, Gauge, Compass, Clock3, ArrowUpRight, SlidersHorizontal, Wifi, Globe2, ExternalLink } from 'lucide-react';
+import { Activity, Plane, Search, Radio, Layers, Menu, X, Crosshair, ChevronRight, Navigation, Gauge, Compass, Clock3, SlidersHorizontal, Wifi, Globe2, ExternalLink, LogIn, LogOut, Settings, RefreshCw, AlertCircle } from 'lucide-react';
 
-const demoFlights = [
-  { id:'IFC204', pilot:'AeroKai', aircraft:'Airbus A350-900', from:'WSSS', to:'RJTT', altitude:'37,000 ft', speed:'482 kts', heading:'041°', lat:27.1, lng:126.2, status:'En route', color:'#65d9ff' },
-  { id:'PAL728', pilot:'SkyMNL', aircraft:'Boeing 777-300ER', from:'RPLL', to:'VHHH', altitude:'34,000 ft', speed:'468 kts', heading:'278°', lat:19.4, lng:121.4, status:'En route', color:'#9b8cff' },
-  { id:'QTR811', pilot:'CloudNine', aircraft:'Boeing 787-9', from:'OTHH', to:'OMDB', altitude:'29,000 ft', speed:'451 kts', heading:'112°', lat:24.9, lng:53.1, status:'En route', color:'#ffbd69' },
-  { id:'CPA219', pilot:'WingPilot', aircraft:'Airbus A330-300', from:'VHHH', to:'ZSPD', altitude:'31,000 ft', speed:'439 kts', heading:'036°', lat:25.4, lng:119.0, status:'En route', color:'#73e0b2' },
-  { id:'UAE402', pilot:'AviationFan', aircraft:'Airbus A380-800', from:'OMDB', to:'WSSS', altitude:'39,000 ft', speed:'491 kts', heading:'105°', lat:12.2, lng:91.6, status:'En route', color:'#ff8e9e' },
-];
-const planeIcon = (color, selected=false) => L.divIcon({ className:'plane-marker-wrap', html:`<div class="plane-marker ${selected?'selected':''}" style="--plane-color:${color}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16Z" fill="currentColor"/></svg></div>`, iconSize:[34,34], iconAnchor:[17,17] });
+const API = 'https://api.infiniteflight.com/public/v3';
+const AUTH = 'https://api.infiniteflight.com/auth/v2';
+const POLL_MS = 20000;
+const SERVER_TYPES = [{ value: 'all', label: 'All sessions' }, { value: 'expert', label: 'Expert server' }, { value: 'casual', label: 'Casual server' }, { value: 'training', label: 'Training server' }];
+const COLORS = ['#77d7ff', '#b5a2ff', '#f4bd72', '#79dfb7', '#ff91a5', '#a9c4ff'];
 
-function App(){
-  const [selected,setSelected]=useState(demoFlights[0]);
-  const [query,setQuery]=useState('');
-  const [menuOpen,setMenuOpen]=useState(false);
-  const [filtersOpen,setFiltersOpen]=useState(false);
-  const [showRoutes,setShowRoutes]=useState(true);
-  const [server,setServer]=useState('All sessions');
-  const [mapStyle,setMapStyle]=useState('dark');
-  const filtered=useMemo(()=>demoFlights.filter(f=>(f.id+' '+f.pilot+' '+f.aircraft+' '+f.from+' '+f.to).toLowerCase().includes(query.toLowerCase())),[query]);
-  const route=[[selected.lat,selected.lng],[selected.lat+3.5,selected.lng+7.5]];
+function randomString(bytes = 48) {
+  const data = new Uint8Array(bytes);
+  crypto.getRandomValues(data);
+  return Array.from(data, b => b.toString(16).padStart(2, '0')).join('');
+}
+async function challengeFor(verifier) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function parseResult(payload) {
+  if (payload?.errorCode && payload.errorCode !== 0) throw new Error(payload.message || ('Infinite Flight API error ' + payload.errorCode));
+  return payload?.result ?? payload?.data ?? payload ?? [];
+}
+function pick(obj, keys, fallback = null) {
+  for (const key of keys) if (obj?.[key] !== undefined && obj[key] !== null && obj[key] !== '') return obj[key];
+  return fallback;
+}
+function normalizeFlight(f, index) {
+  const lat = Number(pick(f, ['latitude', 'lat'], NaN));
+  const lng = Number(pick(f, ['longitude', 'lon', 'lng'], NaN));
+  return {
+    id: String(pick(f, ['id', 'flightId'], index)),
+    callsign: String(pick(f, ['callsign', 'flightNumber'], 'UNKNOWN')),
+    pilot: String(pick(f, ['username', 'pilotName', 'userName'], 'Unknown pilot')),
+    aircraft: String(pick(f, ['aircraftName', 'aircraft', 'aircraftType'], 'Unknown aircraft')),
+    from: String(pick(f, ['departure', 'departureAirport', 'origin'], '----')),
+    to: String(pick(f, ['arrival', 'arrivalAirport', 'destination'], '----')),
+    altitude: Number(pick(f, ['altitude', 'altitudeFt'], 0)),
+    speed: Number(pick(f, ['speed', 'groundSpeed'], 0)),
+    heading: Number(pick(f, ['heading', 'track'], 0)),
+    verticalSpeed: Number(pick(f, ['verticalSpeed', 'vertical_speed'], 0)),
+    lat, lng,
+    color: COLORS[index % COLORS.length],
+    raw: f
+  };
+}
+function planeIcon(color, selected, heading) {
+  return L.divIcon({
+    className: 'plane-marker-wrap',
+    html: '<div class="plane-marker ' + (selected ? 'selected' : '') + '" style="--plane-color:' + color + ';transform:rotate(' + heading + 'deg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16Z" fill="currentColor"/></svg></div>',
+    iconSize: [36, 36], iconAnchor: [18, 18]
+  });
+}
+function FitMap({ flight }) {
+  const map = useMap();
+  useEffect(() => {
+    if (flight && Number.isFinite(flight.lat) && Number.isFinite(flight.lng)) map.flyTo([flight.lat, flight.lng], Math.max(map.getZoom(), 5), { duration: 0.8 });
+  }, [flight?.id, map]);
+  return null;
+}
+function App() {
+  const [clientId, setClientId] = useState(localStorage.getItem('ir_client_id') || '');
+  const [showSettings, setShowSettings] = useState(false);
+  const [token, setToken] = useState(() => sessionStorage.getItem('ir_access_token') || '');
+  const [query, setQuery] = useState('');
+  const [sessions, setSessions] = useState([]);
+  const [sessionId, setSessionId] = useState('');
+  const [flights, setFlights] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [route, setRoute] = useState([]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [showRoutes, setShowRoutes] = useState(true);
+  const [mapStyle, setMapStyle] = useState('dark');
+  const [loading, setLoading] = useState(false);
+  const [lastUpdate, setLastUpdate] = useState(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [server, setServer] = useState('all');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const pollRef = useRef(null);
+  const selected = flights.find(f => f.id === selectedId) || flights[0] || null;
+  const redirectUri = window.location.origin + window.location.pathname;
+
+  const apiFetch = useCallback(async (path, accessToken = token) => {
+    const response = await fetch(API + path, { headers: { Authorization: 'Bearer ' + accessToken } });
+    if (response.status === 401) {
+      sessionStorage.removeItem('ir_access_token');
+      setToken('');
+      throw new Error('Your Infinite Flight sign-in expired. Please connect again.');
+    }
+    if (response.status === 429) throw new Error('Rate limit reached. The tracker will wait before trying again.');
+    if (!response.ok) throw new Error('Infinite Flight API returned HTTP ' + response.status);
+    return parseResult(await response.json());
+  }, [token]);
+
+  const connect = async () => {
+    if (!clientId.trim()) { setShowSettings(true); setNotice('Add your Public PKCE Client ID first.'); return; }
+    try {
+      const verifier = randomString(48);
+      const state = randomString(24);
+      const challenge = await challengeFor(verifier);
+      sessionStorage.setItem('ir_pkce_verifier', verifier);
+      sessionStorage.setItem('ir_oauth_state', state);
+      sessionStorage.setItem('ir_oauth_redirect', redirectUri);
+      const params = new URLSearchParams({
+        response_type: 'code', client_id: clientId.trim(), redirect_uri: redirectUri,
+        scope: 'openid profile', code_challenge: challenge, code_challenge_method: 'S256', state
+      });
+      window.location.assign(AUTH + '/connect/authorize?' + params.toString());
+    } catch (e) { setError(e.message); }
+  };
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (!code) return;
+    const state = params.get('state');
+    const savedState = sessionStorage.getItem('ir_oauth_state');
+    const verifier = sessionStorage.getItem('ir_pkce_verifier');
+    const cleanUrl = window.location.pathname + window.location.hash;
+    window.history.replaceState({}, '', cleanUrl);
+    if (!state || state !== savedState || !verifier || !clientId) {
+      setError('Sign-in could not be verified. Please try connecting again.');
+      return;
+    }
+    (async () => {
+      try {
+        setLoading(true);
+        const body = new URLSearchParams({
+          grant_type: 'authorization_code', client_id: clientId, code,
+          redirect_uri: sessionStorage.getItem('ir_oauth_redirect') || redirectUri,
+          code_verifier: verifier
+        });
+        const response = await fetch(AUTH + '/connect/token', {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body
+        });
+        const data = await response.json();
+        if (!response.ok || !data.access_token) throw new Error(data.error_description || data.error || 'Token exchange failed.');
+        sessionStorage.setItem('ir_access_token', data.access_token);
+        setToken(data.access_token);
+        setNotice('Connected to Infinite Flight.');
+        setError('');
+      } catch (e) { setError(e.message); }
+      finally {
+        sessionStorage.removeItem('ir_pkce_verifier');
+        sessionStorage.removeItem('ir_oauth_state');
+        sessionStorage.removeItem('ir_oauth_redirect');
+        setLoading(false);
+      }
+    })();
+  }, [clientId]);
+
+  const loadSessions = useCallback(async () => {
+    if (!token) return;
+    try {
+      const data = await apiFetch('/sessions');
+      const list = Array.isArray(data) ? data : [];
+      setSessions(list);
+      if (!sessionId && list.length) setSessionId(list[0].id);
+      setError('');
+    } catch (e) { setError(e.message); }
+  }, [token, apiFetch, sessionId]);
+
+  const loadFlights = useCallback(async (id = sessionId) => {
+    if (!token || !id) return;
+    try {
+      const data = await apiFetch('/sessions/' + encodeURIComponent(id) + '/flights');
+      const list = Array.isArray(data) ? data : [];
+      const normalized = list.map(normalizeFlight).filter(f => Number.isFinite(f.lat) && Number.isFinite(f.lng));
+      setFlights(normalized);
+      setSelectedId(current => normalized.some(f => f.id === current) ? current : (normalized[0]?.id || ''));
+      setLastUpdate(new Date());
+      setError('');
+    } catch (e) { setError(e.message); }
+  }, [token, sessionId, apiFetch]);
+
+  useEffect(() => {
+    if (!token) return;
+    loadSessions();
+    const sessionTimer = window.setInterval(loadSessions, 10 * 60 * 1000);
+    return () => window.clearInterval(sessionTimer);
+  }, [token, loadSessions]);
+
+  useEffect(() => {
+    if (!token || !sessionId) return;
+    loadFlights(sessionId);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') loadFlights(sessionId);
+    }, POLL_MS);
+    pollRef.current = timer;
+    return () => window.clearInterval(timer);
+  }, [token, sessionId, refreshKey, loadFlights]);
+
+  useEffect(() => {
+    setRoute([]);
+    if (!token || !sessionId || !selected?.id) return;
+    let cancelled = false;
+    apiFetch('/sessions/' + encodeURIComponent(sessionId) + '/flights/' + encodeURIComponent(selected.id) + '/route')
+      .then(data => { if (!cancelled && Array.isArray(data)) setRoute(data.filter(p => Number.isFinite(Number(p.latitude)) && Number.isFinite(Number(p.longitude))).map(p => [Number(p.latitude), Number(p.longitude)])); })
+      .catch(() => { if (!cancelled) setRoute([]); });
+    return () => { cancelled = true; };
+  }, [token, sessionId, selected?.id, apiFetch]);
+
+  const visibleSessions = useMemo(() => sessions.filter(s => {
+    if (server === 'all') return true;
+    const name = String(s.name || '').toLowerCase();
+    return name.includes(server);
+  }), [sessions, server]);
+  const visibleFlights = useMemo(() => flights.filter(f =>
+    (f.callsign + ' ' + f.pilot + ' ' + f.aircraft + ' ' + f.from + ' ' + f.to).toLowerCase().includes(query.toLowerCase())
+  ), [flights, query]);
+  const activeSession = sessions.find(s => s.id === sessionId);
+  const signOut = () => {
+    sessionStorage.removeItem('ir_access_token');
+    setToken('');
+    setSessions([]); setFlights([]); setSelectedId(''); setRoute([]); setLastUpdate(null);
+    setNotice('Disconnected.'); setError('');
+  };
+  const saveClient = () => {
+    localStorage.setItem('ir_client_id', clientId.trim());
+    setClientId(clientId.trim());
+    setShowSettings(false);
+    setNotice('Client ID saved on this device.');
+  };
+  const refresh = () => { setLoading(true); setRefreshKey(v => v + 1); window.setTimeout(() => setLoading(false), 900); };
+
   return <div className="app-shell">
     <header className="topbar">
-      <button className="mobile-menu icon-button" onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen?<X/>:<Menu/>}</button>
-      <a className="brand" href="#"><span className="brand-mark"><Radio size={19}/></span><span>INFINITE<span className="brand-accent"> RADAR</span><small>COMMUNITY FLIGHT TRACKING</small></span></a>
-      <div className="top-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search callsign, pilot, aircraft or airport..."/><kbd>⌘ K</kbd></div>
-      <div className="top-actions"><div className="connection"><i/> DEMO MODE</div><button className="icon-button" onClick={()=>setFiltersOpen(!filtersOpen)} aria-label="Filters"><SlidersHorizontal size={18}/></button><div className="avatar">IR</div></div>
+      <button className="mobile-menu icon-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">{menuOpen ? <X/> : <Menu/>}</button>
+      <a className="brand" href="#"><span className="brand-mark"><Radio size={19}/></span><span>INFINITE<span className="brand-accent"> RADAR</span><small>INFINITE FLIGHT MULTIPLAYER</small></span></a>
+      <div className="top-search"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search callsign, pilot, aircraft or airport..."/></div>
+      <div className="top-actions">
+        <div className={'connection ' + (token ? 'connected' : '')}><i/> {token ? 'LIVE CONNECTED' : 'NOT CONNECTED'}</div>
+        <button className="icon-button" onClick={() => setShowSettings(true)} aria-label="API settings"><Settings size={17}/></button>
+        {token ? <button className="connect-button" onClick={signOut}><LogOut size={15}/> <span>Disconnect</span></button> : <button className="connect-button" onClick={connect}><LogIn size={15}/> <span>Connect</span></button>}
+      </div>
     </header>
     <main className="workspace">
-      <aside className={`sidebar ${menuOpen?'open':''}`}>
-        <div className="sidebar-heading"><div><span className="eyebrow">FLIGHT OPERATIONS</span><h2>Live traffic</h2></div><button className="icon-button subtle" onClick={()=>setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17}/></button></div>
-        <div className="session-select"><Globe2 size={16}/><select value={server} onChange={e=>setServer(e.target.value)}><option>All sessions</option><option>Expert server</option><option>Casual server</option><option>Training server</option></select><ChevronRight size={15}/></div>
-        <div className="stats-row"><div className="stat-card"><strong>—</strong><span>LIVE PILOTS</span></div><div className="stat-card"><strong>—</strong><span>ACTIVE FLIGHTS</span></div></div>
-        {filtersOpen&&<div className="filter-panel"><label className="toggle-line">Show route lines <input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/></label><label className="toggle-line">Map style <select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label></div>}
-        <div className="list-title"><span>FLIGHTS IN VIEW</span><span className="count">{filtered.length}</span></div>
-        <div className="flight-list">{filtered.map(f=><button key={f.id} className={`flight-item ${selected.id===f.id?'active':''}`} onClick={()=>{setSelected(f);setMenuOpen(false)}}><span className="flight-symbol" style={{'--flight-color':f.color}}><Plane size={17}/></span><span className="flight-main"><strong>{f.id}</strong><small>{f.pilot} · {f.aircraft}</small><span className="route-label">{f.from}<b>→</b>{f.to}</span></span><ChevronRight className="flight-chevron" size={16}/></button>)}</div>
-        <div className="sidebar-foot"><span className="pulse-dot"/> Waiting for live API connection</div>
+      <aside className={'sidebar ' + (menuOpen ? 'open' : '')}>
+        <div className="sidebar-heading"><div><span className="eyebrow">FLIGHT OPERATIONS</span><h2>Live traffic</h2></div><button className="icon-button subtle" onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17}/></button></div>
+        <div className="session-select"><Globe2 size={16}/><select value={sessionId} onChange={e => setSessionId(e.target.value)} disabled={!token}><option value="">{token ? 'Choose a session' : 'Connect to load sessions'}</option>{visibleSessions.map(s => <option key={s.id} value={s.id}>{s.name} · {s.userCount ?? '—'} pilots</option>)}</select><ChevronRight size={15}/></div>
+        <div className="stats-row"><div className="stat-card"><strong>{activeSession?.userCount ?? '—'}</strong><span>LIVE PILOTS</span></div><div className="stat-card"><strong>{flights.length}</strong><span>ACTIVE FLIGHTS</span></div></div>
+        {filtersOpen && <div className="filter-panel"><label className="toggle-line">Show route line<input type="checkbox" checked={showRoutes} onChange={e => setShowRoutes(e.target.checked)}/></label><label className="toggle-line">Server filter<select value={server} onChange={e => setServer(e.target.value)}>{SERVER_TYPES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label className="toggle-line">Map style<select value={mapStyle} onChange={e => setMapStyle(e.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label></div>}
+        <div className="list-title"><span>FLIGHTS IN SESSION</span><span className="count">{visibleFlights.length}</span></div>
+        <div className="flight-list">{visibleFlights.map(f => <button key={f.id} className={'flight-item ' + (selected?.id === f.id ? 'active' : '')} onClick={() => { setSelectedId(f.id); setMenuOpen(false); }}><span className="flight-symbol" style={{'--flight-color':f.color}}><Plane size={17}/></span><span className="flight-main"><strong>{f.callsign}</strong><small>{f.pilot} · {f.aircraft}</small><span className="route-label">{f.from}<b>→</b>{f.to}</span></span><ChevronRight className="flight-chevron" size={16}/></button>)}
+          {!visibleFlights.length && <div className="empty-list">{token ? 'No active flights found in this session.' : 'Connect your Infinite Flight account to load live multiplayer traffic.'}</div>}
+        </div>
+        <div className="sidebar-foot"><span className="pulse-dot"/> {token ? 'Polling every 20 seconds' : 'Waiting for Infinite Flight connection'}</div>
       </aside>
       <section className="map-area">
-        <div className="map-toolbar"><div className="map-title"><span className="live-pill"><i/> MAP PREVIEW</span><span className="map-subtitle">World overview <b>·</b> Community data</span></div><div className="map-tools"><button className="tool-button" onClick={()=>setShowRoutes(!showRoutes)}><Layers size={16}/><span>Routes</span></button><button className="tool-button"><Crosshair size={16}/><span>Locate</span></button></div></div>
-        <MapContainer center={[22,112]} zoom={3} minZoom={2} maxZoom={9} zoomControl={false} worldCopyJump className="radar-map">
-          <TileLayer attribution='&copy; OpenStreetMap contributors &copy; CARTO' url={mapStyle==='dark'?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'}/>
+        <div className="map-toolbar"><div className="map-title"><span className="live-pill"><i/> {token ? 'LIVE MULTIPLAYER' : 'AWAITING CONNECTION'}</span><span className="map-subtitle">{activeSession?.name || 'World overview'} <b>·</b> Infinite Flight</span></div><div className="map-tools"><button className="tool-button" onClick={() => setShowRoutes(!showRoutes)}><Layers size={16}/><span>Route</span></button><button className="tool-button" onClick={refresh} disabled={!token}><RefreshCw size={15}/><span>Refresh</span></button><button className="tool-button" onClick={() => selected && window.dispatchEvent(new CustomEvent('ir-locate'))}><Crosshair size={16}/><span>Locate</span></button></div></div>
+        <MapContainer center={[22,112]} zoom={3} minZoom={2} maxZoom={12} zoomControl={false} worldCopyJump className="radar-map">
+          <TileLayer attribution='&copy; OpenStreetMap contributors &copy; CARTO' url={mapStyle === 'dark' ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'}/>
           <ZoomControl position="bottomright"/>
-          {showRoutes&&<Polyline positions={route} pathOptions={{color:selected.color,weight:2,opacity:.75,dashArray:'7 9'}}/>}
-          {demoFlights.map(f=><Marker key={f.id} position={[f.lat,f.lng]} icon={planeIcon(f.color,selected.id===f.id)} eventHandlers={{click:()=>setSelected(f)}}><Popup><strong>{f.id}</strong><br/>{f.from} → {f.to}</Popup></Marker>)}
+          <FitMap flight={selected}/>
+          {showRoutes && route.length > 1 && <Polyline positions={route} pathOptions={{color:selected?.color || '#77d7ff',weight:2,opacity:.8,dashArray:'7 8'}}/>}
+          {visibleFlights.map(f => <Marker key={f.id} position={[f.lat,f.lng]} icon={planeIcon(f.color, selected?.id === f.id, f.heading)} eventHandlers={{click:() => setSelectedId(f.id)}}><Popup><strong>{f.callsign}</strong><br/>{f.pilot}<br/>{f.from} → {f.to}</Popup></Marker>)}
         </MapContainer>
-        <div className="map-legend"><span><i className="legend-plane"/> Aircraft</span><span><i className="legend-route"/> Selected route</span><span><i className="legend-airport"/> Airport</span></div>
-        <div className="map-watermark">INFINITE RADAR <span>·</span> PREVIEW</div>
+        <div className="map-legend"><span><i className="legend-plane"/> Live aircraft</span><span><i className="legend-route"/> Selected route</span></div>
+        <div className="map-watermark">INFINITE RADAR <span>·</span> SIMULATOR DATA</div>
       </section>
       <aside className="details-panel">
-        <div className="detail-head"><div><span className="eyebrow">FLIGHT DETAILS</span><h2>{selected.id}</h2></div><span className="status-chip"><i/> {selected.status}</span></div>
-        <div className="aircraft-hero"><div className="aircraft-orbit"><div className="orbit-ring"/><Plane size={48} strokeWidth={1.15}/></div><span className="aircraft-type">{selected.aircraft}</span><span className="pilot-name">PILOT <b>{selected.pilot}</b></span></div>
-        <div className="route-card"><div className="airport"><span>ORIGIN</span><strong>{selected.from}</strong><small>Departure</small></div><div className="route-line"><i/><span>DIRECT ROUTE</span><i/></div><div className="airport right"><span>DESTINATION</span><strong>{selected.to}</strong><small>Arrival</small></div></div>
-        <div className="detail-section-title">FLIGHT TELEMETRY <span>PREVIEW</span></div>
-        <div className="telemetry-grid"><div className="telemetry"><Gauge/><span>ALTITUDE</span><strong>{selected.altitude}</strong></div><div className="telemetry"><Activity/><span>GROUND SPEED</span><strong>{selected.speed}</strong></div><div className="telemetry"><Compass/><span>HEADING</span><strong>{selected.heading}</strong></div><div className="telemetry"><Navigation/><span>VERTICAL SPEED</span><strong>—</strong></div></div>
-        <div className="api-notice"><div className="notice-icon"><Wifi size={17}/></div><div><strong>Live data not connected yet</strong><p>This is an interface preview. Live pilot and aircraft data will appear after API access is configured.</p></div></div>
-        <button className="primary-button" onClick={()=>window.open('https://infiniteflight.com/','_blank')}><ExternalLink size={16}/> Infinite Flight website <ArrowUpRight size={15}/></button>
+        <div className="detail-head"><div><span className="eyebrow">FLIGHT DETAILS</span><h2>{selected?.callsign || 'No selection'}</h2></div><span className="status-chip"><i/> {selected ? 'En route' : 'Standby'}</span></div>
+        {selected ? <>
+          <div className="aircraft-hero"><div className="aircraft-orbit"><div className="orbit-ring"/><Plane size={48} strokeWidth={1.15}/></div><span className="aircraft-type">{selected.aircraft}</span><span className="pilot-name">PILOT <b>{selected.pilot}</b></span></div>
+          <div className="route-card"><div className="airport"><span>ORIGIN</span><strong>{selected.from}</strong><small>Departure</small></div><div className="route-line"><i/><span>FLIGHT ROUTE</span><i/></div><div className="airport right"><span>DESTINATION</span><strong>{selected.to}</strong><small>Arrival</small></div></div>
+          <div className="detail-section-title">LIVE TELEMETRY <span>SIMULATOR</span></div>
+          <div className="telemetry-grid"><div className="telemetry"><Gauge/><span>ALTITUDE</span><strong>{Math.round(selected.altitude).toLocaleString()} ft</strong></div><div className="telemetry"><Activity/><span>GROUND SPEED</span><strong>{Math.round(selected.speed)} kts</strong></div><div className="telemetry"><Compass/><span>HEADING</span><strong>{Math.round(selected.heading).toString().padStart(3,'0')}°</strong></div><div className="telemetry"><Navigation/><span>VERTICAL SPEED</span><strong>{Math.round(selected.verticalSpeed).toLocaleString()} fpm</strong></div></div>
+          <div className="coordinates">POSITION <b>{selected.lat.toFixed(4)}, {selected.lng.toFixed(4)}</b></div>
+        </> : <div className="empty-details"><Plane size={34}/><p>Connect to Infinite Flight and choose a multiplayer session to see aircraft details.</p></div>}
+        {error && <div className="api-notice"><div className="notice-icon"><AlertCircle size={17}/></div><div><strong>Connection notice</strong><p>{error}</p></div></div>}
+        {!token && <button className="primary-button" onClick={connect}><LogIn size={16}/> Connect Infinite Flight</button>}
+        {token && <div className="last-update"><span className="pulse-dot"/> Last update: {lastUpdate ? lastUpdate.toLocaleTimeString() : 'Loading…'}</div>}
       </aside>
     </main>
-    <footer className="statusbar"><div><span className="pulse-dot"/> SYSTEM READY <b>·</b> UI PREVIEW</div><div><span>MAP: CARTO</span><b>·</b><span>DATA: NOT CONNECTED</span><b>·</b><Clock3 size={13}/><span>AWAITING API SETUP</span></div><div>INDEPENDENT COMMUNITY PROJECT</div></footer>
-  </div>
+    <footer className="statusbar"><div><span className="pulse-dot"/> {token ? 'CONNECTED' : 'DISCONNECTED'} <b>·</b> {loading ? 'UPDATING' : 'SYSTEM READY'}</div><div><span>MAP: CARTO</span><b>·</b><span>DATA: INFINITE FLIGHT API V3</span><b>·</b><Clock3 size={13}/><span>{lastUpdate ? lastUpdate.toLocaleTimeString() : 'AWAITING DATA'}</span></div><div>INDEPENDENT COMMUNITY PROJECT</div></footer>
+    {showSettings && <div className="modal-backdrop" onClick={() => setShowSettings(false)}><section className="settings-modal" onClick={e => e.stopPropagation()}><div className="modal-title"><div><span className="eyebrow">CONNECTION SETUP</span><h2>Infinite Flight API</h2></div><button className="icon-button" onClick={() => setShowSettings(false)}><X size={17}/></button></div><p>Infinite Radar uses Infinite Flight's official Public API v3 with OAuth sign-in. Create a <b>Public PKCE</b> client; no client secret or backend is needed.</p><label className="field-label">PUBLIC PKCE CLIENT ID</label><input className="client-input" value={clientId} onChange={e => setClientId(e.target.value)} placeholder="Paste your Infinite Flight Client ID"/><div className="redirect-box"><span>REGISTER THIS REDIRECT URI IN YOUR IF CLIENT</span><code>{redirectUri}</code><button onClick={() => navigator.clipboard?.writeText(redirectUri)}>Copy redirect URI</button></div><ol className="setup-steps"><li>Open Infinite Flight API Keys and create a Public PKCE client.</li><li>Add the redirect URI shown above to that client.</li><li>Paste the Client ID here and save.</li><li>Tap Connect and approve Infinite Radar.</li></ol><a className="api-link" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open Infinite Flight API Keys</a><button className="primary-button save-client" onClick={saveClient}>Save Client ID</button><small className="privacy-note">Your Client ID is saved on this device. Access tokens stay in this browser session. Live data is used only in memory and is not stored by Infinite Radar.</small></section></div>}
+    {notice && <div className="toast" onClick={() => setNotice('')}>{notice}</div>}
+  </div>;
 }
 export default App;
