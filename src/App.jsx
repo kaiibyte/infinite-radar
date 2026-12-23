@@ -84,16 +84,33 @@ function App() {
   const redirectUri = window.location.origin + window.location.pathname;
 
   const apiFetch = useCallback(async (path, accessToken = token) => {
-    const response = await fetch(API + path, { headers: { Authorization: 'Bearer ' + accessToken } });
+    let activeToken = accessToken;
+    let response = await fetch(API + path, { headers: { Authorization: 'Bearer ' + activeToken } });
     if (response.status === 401) {
-      sessionStorage.removeItem('ir_access_token');
-      setToken('');
-      throw new Error('Your Infinite Flight sign-in expired. Please connect again.');
+      const refreshToken = sessionStorage.getItem('ir_refresh_token');
+      if (refreshToken && clientId) {
+        const body = new URLSearchParams({ grant_type: 'refresh_token', client_id: clientId, refresh_token: refreshToken });
+        const refreshed = await fetch(AUTH + '/connect/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+        const data = await refreshed.json();
+        if (refreshed.ok && data.access_token) {
+          activeToken = data.access_token;
+          sessionStorage.setItem('ir_access_token', activeToken);
+          if (data.refresh_token) sessionStorage.setItem('ir_refresh_token', data.refresh_token);
+          setToken(activeToken);
+          response = await fetch(API + path, { headers: { Authorization: 'Bearer ' + activeToken } });
+        }
+      }
+      if (response.status === 401) {
+        sessionStorage.removeItem('ir_access_token');
+        sessionStorage.removeItem('ir_refresh_token');
+        setToken('');
+        throw new Error('Your Infinite Flight sign-in expired. Please connect again.');
+      }
     }
     if (response.status === 429) throw new Error('Rate limit reached. The tracker will wait before trying again.');
     if (!response.ok) throw new Error('Infinite Flight API returned HTTP ' + response.status);
     return parseResult(await response.json());
-  }, [token]);
+  }, [token, clientId]);
 
   const connect = async () => {
     if (!clientId.trim()) { setShowSettings(true); setNotice('Add your Public PKCE Client ID first.'); return; }
@@ -106,7 +123,7 @@ function App() {
       sessionStorage.setItem('ir_oauth_redirect', redirectUri);
       const params = new URLSearchParams({
         response_type: 'code', client_id: clientId.trim(), redirect_uri: redirectUri,
-        scope: 'openid profile', code_challenge: challenge, code_challenge_method: 'S256', state
+        scope: 'openid profile offline_access', code_challenge: challenge, code_challenge_method: 'S256', state
       });
       window.location.assign(AUTH + '/connect/authorize?' + params.toString());
     } catch (e) { setError(e.message); }
@@ -139,6 +156,7 @@ function App() {
         const data = await response.json();
         if (!response.ok || !data.access_token) throw new Error(data.error_description || data.error || 'Token exchange failed.');
         sessionStorage.setItem('ir_access_token', data.access_token);
+        if (data.refresh_token) sessionStorage.setItem('ir_refresh_token', data.refresh_token);
         setToken(data.access_token);
         setNotice('Connected to Infinite Flight.');
         setError('');
@@ -214,6 +232,7 @@ function App() {
   const activeSession = sessions.find(s => s.id === sessionId);
   const signOut = () => {
     sessionStorage.removeItem('ir_access_token');
+    sessionStorage.removeItem('ir_refresh_token');
     setToken('');
     setSessions([]); setFlights([]); setSelectedId(''); setRoute([]); setLastUpdate(null);
     setNotice('Disconnected.'); setError('');
