@@ -86,6 +86,15 @@ function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const pollRef = useRef(null);
   const selected = flights.find(f => f.id === selectedId) || flights[0] || null;
+  const routeProgress = useMemo(() => {
+    if (!selected || route.length < 2) return 0;
+    let nearest = 0, best = Infinity;
+    route.forEach((point, index) => {
+      const distance = (point[0] - selected.lat) ** 2 + (point[1] - selected.lng) ** 2;
+      if (distance < best) { best = distance; nearest = index; }
+    });
+    return Math.round(nearest / (route.length - 1) * 100);
+  }, [selected?.id, selected?.lat, selected?.lng, route]);
   const redirectUri = window.location.origin + window.location.pathname;
 
   const apiFetch = useCallback(async (path, accessToken = token, init = {}) => {
@@ -334,7 +343,7 @@ function App() {
       <div className="wp-flight-panel-head"><div><small>FLIGHT DETAILS</small><h2>{selected.callsign}</h2><span>{selected.pilot}</span></div><button className="wp-panel-icon" onClick={()=>setSelectedId('')} title="Close"><X size={16}/></button></div>
       <div className="wp-aircraft-banner"><span><Plane size={23}/></span><div><b>{selected.aircraft}</b><small>INFINITE FLIGHT · MULTIPLAYER</small></div></div>
       <div className="wp-route-block"><div><small>DEPARTURE</small><b>{selected.from}</b></div><div className="wp-route-line"><i/><span>EN ROUTE</span><i/></div><div><small>ARRIVAL</small><b>{selected.to}</b></div></div>
-      <div className="wp-progress"><span/></div>
+      <div className="wp-progress" title={route.length>1?`Aircraft is near ${routeProgress}% of the recorded route`:'Route progress unavailable'}><span style={{width:route.length>1?routeProgress+'%':'0%'}}/></div>
       <div className="wp-metrics"><div><small>ALTITUDE</small><b>{Math.round(selected.altitude).toLocaleString()} <em>FT</em></b></div><div><small>GROUND SPEED</small><b>{Math.round(selected.speed)} <em>KTS</em></b></div><div><small>HEADING</small><b>{Math.round(selected.heading).toString().padStart(3,'0')}<em>°</em></b></div><div><small>VERTICAL SPEED</small><b>{Math.round(selected.verticalSpeed).toLocaleString()} <em>FPM</em></b></div></div>
       <div className="wp-coordinates"><span>POSITION</span><b>{selected.lat.toFixed(3)}°, {selected.lng.toFixed(3)}°</b></div>
       <button className="wp-follow" onClick={()=>mapRef.current?.flyTo({center:[selected.lng,selected.lat],zoom:Math.max(mapRef.current.getZoom(),6),duration:900})}><Crosshair size={15}/> Follow aircraft</button>
