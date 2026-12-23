@@ -59,6 +59,7 @@ function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [token, setToken] = useState(() => sessionStorage.getItem('ir_access_token') || '');
   const [query, setQuery] = useState('');
+  const [sortBy, setSortBy] = useState('altitude');
   const [showPilot, setShowPilot] = useState(false);
   const [pilotUsername, setPilotUsername] = useState('');
   const [pilotStats, setPilotStats] = useState(null);
@@ -232,7 +233,7 @@ function App() {
   }), [sessions, server]);
   const visibleFlights = useMemo(() => flights.filter(f =>
     (f.callsign + ' ' + f.pilot + ' ' + f.aircraft + ' ' + f.from + ' ' + f.to).toLowerCase().includes(query.toLowerCase())
-  ), [flights, query]);
+  ).sort((a,b) => sortBy === 'speed' ? b.speed-a.speed : sortBy === 'callsign' ? a.callsign.localeCompare(b.callsign) : b.altitude-a.altitude), [flights, query, sortBy]);
   const activeSession = sessions.find(s => s.id === sessionId);
   const signOut = () => {
     sessionStorage.removeItem('ir_access_token');
@@ -258,6 +259,14 @@ function App() {
     finally { setPilotLoading(false); }
   };
   const refresh = () => { setLoading(true); setRefreshKey(v => v + 1); window.setTimeout(() => setLoading(false), 900); };
+  useEffect(() => {
+    const onKeyDown = e => {
+      if (e.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); document.querySelector('.wp-search input')?.focus(); }
+      if (e.key === 'Escape') { setShowPilot(false); setShowSettings(false); setFiltersOpen(false); document.activeElement?.blur?.(); }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const lookupPilot = async () => {
     if (!token) { setPilotError('Connect your Infinite Flight account first.'); return; }
     if (!pilotUsername.trim()) { setPilotError('Enter your linked forum username or 8-character in-game pilot hash.'); return; }
@@ -309,8 +318,8 @@ function App() {
 
     <aside className="wp-traffic-panel">
       <div className="wp-panel-heading"><div><small>INFINITE FLIGHT · MULTIPLAYER</small><h1>Live traffic <span>{visibleFlights.length}</span></h1></div><button className="wp-panel-icon" onClick={()=>setFiltersOpen(v=>!v)} title="Filters"><SlidersHorizontal size={17}/></button></div>
-      <div className="wp-panel-tabs"><span className="active">Flights</span><span>All aircraft</span><span className="wp-count">{visibleFlights.length} visible</span></div>
-      {filtersOpen&&<div className="wp-filter-drawer"><label>SERVER<select value={server} onChange={e=>setServer(e.target.value)}>{SERVER_TYPES.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label>MAP STYLE<select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="dark">Night</option><option value="colorful">Light</option></select></label><label className="wp-check"><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/> Show selected route</label></div>}
+      <div className="wp-panel-tabs"><span className="active">Flights</span><span className="wp-count">{visibleFlights.length} visible</span><label className="wp-sort">SORT <select value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="altitude">Altitude</option><option value="speed">Speed</option><option value="callsign">Callsign</option></select></label></div>
+      {filtersOpen&&<div className="wp-filter-drawer"><label>SERVER<select value={server} onChange={e=>setServer(e.target.value)}>{SERVER_TYPES.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label>MAP STYLE<select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="dark">Night</option><option value="light">Light</option></select></label><label className="wp-check"><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/> Show selected route</label></div>}
       <div className="wp-list-meta"><span><i/>{token?'LIVE SESSION':'RADAR PREVIEW'}</span><span>{lastUpdate?lastUpdate.toLocaleTimeString():'—'}</span></div>
       <div className="wp-flight-list">{visibleFlights.map(f=><button key={f.id} className={'wp-flight-row '+(selected?.id===f.id?'active':'')} onClick={()=>setSelectedId(f.id)}>
         <span className="wp-aircraft-icon" style={{'--flight-color':f.color}}><Plane size={18}/></span>
@@ -334,7 +343,7 @@ function App() {
     {error&&<div className="radar-error"><AlertCircle size={16}/>{error}<button onClick={()=>setError('')}><X size={14}/></button></div>}
 
     {showPilot&&<div className="modal-scrim" onClick={()=>setShowPilot(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">PILOT PROFILE</span><h2>My Pilot</h2></div><button className="glass-icon" onClick={()=>setShowPilot(false)}><X size={16}/></button></div><p>Pilot profile lookup currently needs an authenticated Infinite Flight session.</p>{!token&&<div className="inline-warning">Pilot lookup is unavailable until the public radar feed is configured.</div>}<div className="pilot-form"><input value={pilotUsername} onChange={e=>setPilotUsername(e.target.value)} placeholder="Forum username or pilot hash" onKeyDown={e=>e.key==='Enter'&&lookupPilot()}/><button className="connect-cta" onClick={lookupPilot} disabled={!token||pilotLoading}>{pilotLoading?'Loading…':'Load stats'}</button></div>{pilotError&&<div className="inline-warning">{pilotError}</div>}{pilotStats&&<><div className="pilot-identity"><b>{pilotStats.discourseUsername||pilotUsername}</b><span>Grade {pilotStats.grade??'—'}</span></div><div className="pilot-grid"><div><small>TOTAL XP</small><b>{Number(pilotStats.xp??pilotGrade?.totalXP??0).toLocaleString()}</b></div><div><small>FLIGHT TIME</small><b>{(Number(pilotStats.flightTime||0)/60).toFixed(1)} hrs</b></div><div><small>LANDINGS</small><b>{Number(pilotStats.landingCount||0).toLocaleString()}</b></div><div><small>ONLINE FLIGHTS</small><b>{Number(pilotStats.onlineFlights||0).toLocaleString()}</b></div><div><small>ATC OPERATIONS</small><b>{Number(pilotStats.atcOperations||0).toLocaleString()}</b></div><div><small>VIOLATIONS</small><b>{Number(pilotStats.violations??pilotGrade?.total12MonthsViolations??0).toLocaleString()}</b></div></div><button className="secondary-action" onClick={loadPilotFlights} disabled={pilotLoading}>Load recent flights</button>{pilotFlights.map((f,i)=><div className="log-row" key={f.id||i}><b>{f.callsign||'Flight'}</b><span>{f.server||'Multiplayer'}</span><span>{Number(f.totalTime||0).toFixed(0)} min</span></div>)}</>}<small className="modal-note">Data is retrieved from Infinite Flight API and is not saved by this site.</small></section></div>}
-    {showSettings&&<div className="modal-scrim" onClick={()=>setShowSettings(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">MAP & DATA</span><h2>Settings</h2></div><button className="glass-icon" onClick={()=>setShowSettings(false)}><X size={16}/></button></div><p>Map appearance and radar data source.</p><div className="wp-settings-row"><span>Map style</span><select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="dark">Volanta-inspired dark</option><option value="colorful">Light map</option></select></div><div className="wp-settings-row"><span>Show flight route</span><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/></div><div className="inline-warning">Live traffic requires an approved Infinite Flight server-to-server API integration. Visitor sign-in is not required in the intended public radar design.</div><a className="api-anchor" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Infinite Flight API settings</a></section></div>}
+    {showSettings&&<div className="modal-scrim" onClick={()=>setShowSettings(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">MAP & DATA</span><h2>Settings</h2></div><button className="glass-icon" onClick={()=>setShowSettings(false)}><X size={16}/></button></div><p>Map appearance and radar data source.</p><div className="wp-settings-row"><span>Map style</span><select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="dark">Volanta-inspired dark</option><option value="light">Light map</option></select></div><div className="wp-settings-row"><span>Show flight route</span><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/></div><div className="inline-warning">Live traffic requires an approved Infinite Flight server-to-server API integration. Visitor sign-in is not required in the intended public radar design.</div><a className="api-anchor" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Infinite Flight API settings</a></section></div>}
     {notice&&<button className="radar-toast" onClick={()=>setNotice('')}>{notice}</button>}
   </div>;
 }
