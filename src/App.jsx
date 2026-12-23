@@ -72,7 +72,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showRoutes, setShowRoutes] = useState(true);
-  const [mapStyle, setMapStyle] = useState('dark');
+  const [mapStyle, setMapStyle] = useState('colorful');
   const [loading, setLoading] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(null);
   const [error, setError] = useState('');
@@ -261,7 +261,7 @@ function App() {
         <div className="sidebar-heading"><div><span className="eyebrow">FLIGHT OPERATIONS</span><h2>Live traffic</h2></div><button className="icon-button subtle" onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17}/></button></div>
         <div className="session-select"><Globe2 size={16}/><select value={sessionId} onChange={e => setSessionId(e.target.value)} disabled={!token}><option value="">{token ? 'Choose a session' : 'Connect to load sessions'}</option>{visibleSessions.map(s => <option key={s.id} value={s.id}>{s.name} · {s.userCount ?? '—'} pilots</option>)}</select><ChevronRight size={15}/></div>
         <div className="stats-row"><div className="stat-card"><strong>{activeSession?.userCount ?? '—'}</strong><span>LIVE PILOTS</span></div><div className="stat-card"><strong>{flights.length}</strong><span>ACTIVE FLIGHTS</span></div></div>
-        {filtersOpen && <div className="filter-panel"><label className="toggle-line">Show route line<input type="checkbox" checked={showRoutes} onChange={e => setShowRoutes(e.target.checked)}/></label><label className="toggle-line">Server filter<select value={server} onChange={e => setServer(e.target.value)}>{SERVER_TYPES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label className="toggle-line">Map style<select value={mapStyle} onChange={e => setMapStyle(e.target.value)}><option value="dark">Dark</option><option value="light">Light</option></select></label></div>}
+        {filtersOpen && <div className="filter-panel"><label className="toggle-line">Show route line<input type="checkbox" checked={showRoutes} onChange={e => setShowRoutes(e.target.checked)}/></label><label className="toggle-line">Server filter<select value={server} onChange={e => setServer(e.target.value)}>{SERVER_TYPES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label className="toggle-line">Map style<select value={mapStyle} onChange={e => setMapStyle(e.target.value)}><option value="colorful">Colorful</option><option value="dark">Dark</option></select></label></div>}
         <div className="list-title"><span>FLIGHTS IN SESSION</span><span className="count">{visibleFlights.length}</span></div>
         <div className="flight-list">{visibleFlights.map(f => <button key={f.id} className={'flight-item ' + (selected?.id === f.id ? 'active' : '')} onClick={() => { setSelectedId(f.id); setMenuOpen(false); }}><span className="flight-symbol" style={{'--flight-color':f.color}}><Plane size={17}/></span><span className="flight-main"><strong>{f.callsign}</strong><small>{f.pilot} · {f.aircraft}</small><span className="route-label">{f.from}<b>→</b>{f.to}</span></span><ChevronRight className="flight-chevron" size={16}/></button>)}
           {!visibleFlights.length && <div className="empty-list">{token ? 'No active flights found in this session.' : 'Connect your Infinite Flight account to load live multiplayer traffic.'}</div>}
@@ -271,7 +271,7 @@ function App() {
       <section className="map-area">
         <div className="map-toolbar"><div className="map-title"><span className="live-pill"><i/> {token ? 'LIVE MULTIPLAYER' : 'AWAITING CONNECTION'}</span><span className="map-subtitle">{activeSession?.name || 'World overview'} <b>·</b> Infinite Flight</span></div><div className="map-tools"><button className="tool-button" onClick={() => setShowRoutes(!showRoutes)}><Layers size={16}/><span>Route</span></button><button className="tool-button" onClick={refresh} disabled={!token}><RefreshCw size={15}/><span>Refresh</span></button><button className="tool-button" onClick={() => selected && window.dispatchEvent(new CustomEvent('ir-locate'))}><Crosshair size={16}/><span>Locate</span></button></div></div>
         <MapContainer center={[22,112]} zoom={3} minZoom={2} maxZoom={12} zoomControl={false} worldCopyJump className="radar-map">
-          <TileLayer attribution='&copy; OpenStreetMap contributors &copy; CARTO' url={mapStyle === 'dark' ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'}/>
+          <TileLayer attribution={mapStyle === 'dark' ? '&copy; OpenStreetMap contributors &copy; CARTO' : 'Tiles &copy; Esri &mdash; Sources: Esri, HERE, Garmin, FAO, NOAA, USGS, OpenStreetMap contributors'} url={mapStyle === 'dark' ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'}/>
           <ZoomControl position="bottomright"/>
           <FitMap flight={selected}/>
           {showRoutes && route.length > 1 && <Polyline positions={route} pathOptions={{color:selected?.color || '#77d7ff',weight:2,opacity:.8,dashArray:'7 8'}}/>}
