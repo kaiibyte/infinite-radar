@@ -253,16 +253,16 @@ function App() {
   const refresh = () => { setLoading(true); setRefreshKey(v => v + 1); window.setTimeout(() => setLoading(false), 900); };
   const lookupPilot = async () => {
     if (!token) { setPilotError('Connect your Infinite Flight account first.'); return; }
-    if (!pilotUsername.trim()) { setPilotError('Enter your linked Infinite Flight forum username.'); return; }
+    if (!pilotUsername.trim()) { setPilotError('Enter your linked forum username or 8-character in-game pilot hash.'); return; }
     setPilotLoading(true); setPilotError('');
     try {
       const found = await apiFetch('/users', token, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ discourseNames: [pilotUsername.trim()] })
+        body: JSON.stringify(/^[A-F0-9]{8}$/i.test(pilotUsername.trim()) ? { userHashes: [pilotUsername.trim().toUpperCase()] } : { discourseNames: [pilotUsername.trim()] })
       });
       const profile = Array.isArray(found) ? found[0] : null;
-      if (!profile?.userId) throw new Error('No linked pilot profile found. Check the spelling and make sure your Infinite Flight account is linked to a forum username.');
+      if (!profile?.userId) throw new Error('No pilot profile found. Check the username or pilot hash and make sure the forum account is linked if using a username.');
       setPilotStats(profile);
       const [grade, logbook] = await Promise.all([
         apiFetch('/users/' + encodeURIComponent(profile.userId)),
@@ -327,7 +327,7 @@ function App() {
       <div className="modal-title"><div><span className="eyebrow">PERSONAL FLIGHT PROFILE</span><h2>My Pilot</h2></div><button className="icon-button" onClick={() => setShowPilot(false)}><X size={17}/></button></div>
       <p className="pilot-intro">Connect your Infinite Flight account, then look up the forum username linked to your pilot profile. Your stats come directly from Infinite Flight.</p>
       {!token && <div className="pilot-connect-note">Connect Infinite Flight first using the Connect button in the top bar.</div>}
-      <div className="pilot-lookup"><input value={pilotUsername} onChange={e => setPilotUsername(e.target.value)} placeholder="Your linked Infinite Flight username" onKeyDown={e => e.key === 'Enter' && lookupPilot()}/><button className="primary-button" onClick={lookupPilot} disabled={!token || pilotLoading}>{pilotLoading ? 'Loading…' : 'Load my stats'}</button></div>
+      <div className="pilot-lookup"><input value={pilotUsername} onChange={e => setPilotUsername(e.target.value)} placeholder="Linked forum username or 8-character pilot hash" onKeyDown={e => e.key === 'Enter' && lookupPilot()}/><button className="primary-button" onClick={lookupPilot} disabled={!token || pilotLoading}>{pilotLoading ? 'Loading…' : 'Load my stats'}</button></div>
       {pilotError && <div className="api-notice"><div className="notice-icon"><AlertCircle size={17}/></div><div><strong>Profile lookup</strong><p>{pilotError}</p></div></div>}
       {pilotStats && <><div className="pilot-profile-heading"><div className="pilot-avatar"><Plane size={23}/></div><div><strong>{pilotStats.discourseUsername || pilotUsername}</strong><span>{pilotStats.virtualOrganization || 'Infinite Flight pilot'}</span></div><span className="pilot-grade">GRADE {pilotStats.grade ?? '—'}</span></div>
         <div className="pilot-stat-grid">
