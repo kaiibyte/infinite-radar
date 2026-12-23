@@ -71,3 +71,9 @@
 .wp-stat-grid>div{display:flex;min-width:0;flex-direction:column;gap:7px;padding:12px;border:1px solid #ffffff12;border-radius:7px;background:#111b29}
 .wp-stat-grid small{color:#7d8da1;font:8px 'IBM Plex Mono',monospace}
 .wp-stat-grid b{overflow-wrap:anywhere;color:#e2e9f2;font-size:14px}
+
+.wp-replay-card{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:16px;color:#dbe4ef}
+.wp-replay-card>b{font-size:14px}
+.wp-replay-card>small{color:#8392a5;font-size:10px}
+.wp-replay-card .wp-progress{width:100%;margin:8px 0 0}
+.wp-replay-card p{color:#8c9aae;font-size:10px;line-height:1.6}
