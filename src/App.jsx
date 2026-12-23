@@ -64,6 +64,13 @@ function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [token, setToken] = useState(() => sessionStorage.getItem('ir_access_token') || '');
   const [query, setQuery] = useState('');
+  const [showPilot, setShowPilot] = useState(false);
+  const [pilotUsername, setPilotUsername] = useState('');
+  const [pilotStats, setPilotStats] = useState(null);
+  const [pilotGrade, setPilotGrade] = useState(null);
+  const [pilotFlights, setPilotFlights] = useState([]);
+  const [pilotLoading, setPilotLoading] = useState(false);
+  const [pilotError, setPilotError] = useState('');
   const [sessions, setSessions] = useState([]);
   const [sessionId, setSessionId] = useState('');
   const [flights, setFlights] = useState([]);
@@ -83,9 +90,9 @@ function App() {
   const selected = flights.find(f => f.id === selectedId) || flights[0] || null;
   const redirectUri = window.location.origin + window.location.pathname;
 
-  const apiFetch = useCallback(async (path, accessToken = token) => {
+  const apiFetch = useCallback(async (path, accessToken = token, init = {}) => {
     let activeToken = accessToken;
-    let response = await fetch(API + path, { headers: { Authorization: 'Bearer ' + activeToken } });
+    let response = await fetch(API + path, { ...init, headers: { ...(init.headers || {}), Authorization: 'Bearer ' + activeToken } });
     if (response.status === 401) {
       const refreshToken = sessionStorage.getItem('ir_refresh_token');
       if (refreshToken && clientId) {
@@ -97,7 +104,7 @@ function App() {
           sessionStorage.setItem('ir_access_token', activeToken);
           if (data.refresh_token) sessionStorage.setItem('ir_refresh_token', data.refresh_token);
           setToken(activeToken);
-          response = await fetch(API + path, { headers: { Authorization: 'Bearer ' + activeToken } });
+          response = await fetch(API + path, { ...init, headers: { ...(init.headers || {}), Authorization: 'Bearer ' + activeToken } });
         }
       }
       if (response.status === 401) {
@@ -244,6 +251,28 @@ function App() {
     setNotice('Client ID saved on this device.');
   };
   const refresh = () => { setLoading(true); setRefreshKey(v => v + 1); window.setTimeout(() => setLoading(false), 900); };
+  const lookupPilot = async () => {
+    if (!token) { setPilotError('Connect your Infinite Flight account first.'); return; }
+    if (!pilotUsername.trim()) { setPilotError('Enter your linked Infinite Flight forum username.'); return; }
+    setPilotLoading(true); setPilotError('');
+    try {
+      const found = await apiFetch('/users', token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ discourseNames: [pilotUsername.trim()] })
+      });
+      const profile = Array.isArray(found) ? found[0] : null;
+      if (!profile?.userId) throw new Error('No linked pilot profile found. Check the spelling and make sure your Infinite Flight account is linked to a forum username.');
+      setPilotStats(profile);
+      const [grade, logbook] = await Promise.all([
+        apiFetch('/users/' + encodeURIComponent(profile.userId)),
+        apiFetch('/users/' + encodeURIComponent(profile.userId) + '/flights?page=1')
+      ]);
+      setPilotGrade(grade || null);
+      setPilotFlights(Array.isArray(logbook?.data) ? logbook.data : Array.isArray(logbook) ? logbook : []);
+    } catch (e) { setPilotError(e.message || 'Could not load pilot statistics.'); }
+    finally { setPilotLoading(false); }
+  };
 
   return <div className="app-shell">
     <header className="topbar">
@@ -269,7 +298,7 @@ function App() {
         <div className="sidebar-foot"><span className="pulse-dot"/> {token ? 'Polling every 20 seconds' : 'Waiting for Infinite Flight connection'}</div>
       </aside>
       <section className="map-area">
-        <div className="map-toolbar"><div className="map-title"><span className="live-pill"><i/> {token ? 'LIVE MULTIPLAYER' : 'AWAITING CONNECTION'}</span><span className="map-subtitle">{activeSession?.name || 'World overview'} <b>·</b> Infinite Flight</span></div><div className="map-tools"><button className="tool-button" onClick={() => setShowRoutes(!showRoutes)}><Layers size={16}/><span>Route</span></button><button className="tool-button" onClick={refresh} disabled={!token}><RefreshCw size={15}/><span>Refresh</span></button><button className="tool-button" onClick={() => selected && window.dispatchEvent(new CustomEvent('ir-locate'))}><Crosshair size={16}/><span>Locate</span></button></div></div>
+        <div className="map-toolbar"><div className="map-title"><span className="live-pill"><i/> {token ? 'LIVE MULTIPLAYER' : 'AWAITING CONNECTION'}</span><span className="map-subtitle">{activeSession?.name || 'World overview'} <b>·</b> Infinite Flight</span></div><div className="map-tools"><button className="tool-button" onClick={() => setShowPilot(true)}><Activity size={16}/><span>My Pilot</span></button><button className="tool-button" onClick={() => setShowRoutes(!showRoutes)}><Layers size={16}/><span>Route</span></button><button className="tool-button" onClick={refresh} disabled={!token}><RefreshCw size={15}/><span>Refresh</span></button><button className="tool-button" onClick={() => selected && window.dispatchEvent(new CustomEvent('ir-locate'))}><Crosshair size={16}/><span>Locate</span></button></div></div>
         <MapContainer center={[22,112]} zoom={3} minZoom={2} maxZoom={12} zoomControl={false} scrollWheelZoom={true} touchZoom={true} doubleClickZoom={true} zoomAnimation={false} fadeAnimation={false} markerZoomAnimation={false} zoomSnap={1} zoomDelta={1} worldCopyJump className="radar-map">
           <TileLayer attribution={mapStyle === 'dark' ? '&copy; OpenStreetMap contributors &copy; CARTO' : 'Tiles &copy; Esri &mdash; Sources: Esri, HERE, Garmin, FAO, NOAA, USGS, OpenStreetMap contributors'} url={mapStyle === 'dark' ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'} updateWhenZooming={false} updateWhenIdle={true} keepBuffer={3}/>
           <ZoomControl position="bottomright"/>
@@ -294,6 +323,28 @@ function App() {
         {token && <div className="last-update"><span className="pulse-dot"/> Last update: {lastUpdate ? lastUpdate.toLocaleTimeString() : 'Loading…'}</div>}
       </aside>
     </main>
+    {showPilot && <div className="modal-backdrop pilot-backdrop" onClick={() => setShowPilot(false)}><section className="pilot-modal" onClick={e => e.stopPropagation()}>
+      <div className="modal-title"><div><span className="eyebrow">PERSONAL FLIGHT PROFILE</span><h2>My Pilot</h2></div><button className="icon-button" onClick={() => setShowPilot(false)}><X size={17}/></button></div>
+      <p className="pilot-intro">Connect your Infinite Flight account, then look up the forum username linked to your pilot profile. Your stats come directly from Infinite Flight.</p>
+      {!token && <div className="pilot-connect-note">Connect Infinite Flight first using the Connect button in the top bar.</div>}
+      <div className="pilot-lookup"><input value={pilotUsername} onChange={e => setPilotUsername(e.target.value)} placeholder="Your linked Infinite Flight username" onKeyDown={e => e.key === 'Enter' && lookupPilot()}/><button className="primary-button" onClick={lookupPilot} disabled={!token || pilotLoading}>{pilotLoading ? 'Loading…' : 'Load my stats'}</button></div>
+      {pilotError && <div className="api-notice"><div className="notice-icon"><AlertCircle size={17}/></div><div><strong>Profile lookup</strong><p>{pilotError}</p></div></div>}
+      {pilotStats && <><div className="pilot-profile-heading"><div className="pilot-avatar"><Plane size={23}/></div><div><strong>{pilotStats.discourseUsername || pilotUsername}</strong><span>{pilotStats.virtualOrganization || 'Infinite Flight pilot'}</span></div><span className="pilot-grade">GRADE {pilotStats.grade ?? '—'}</span></div>
+        <div className="pilot-stat-grid">
+          <div><span>TOTAL XP</span><strong>{Number(pilotStats.xp ?? pilotGrade?.totalXP ?? 0).toLocaleString()}</strong></div>
+          <div><span>GRADE</span><strong>{pilotStats.grade ?? '—'}</strong></div>
+          <div><span>FLIGHT TIME</span><strong>{(Number(pilotStats.flightTime || 0) / 60).toFixed(1)} hrs</strong></div>
+          <div><span>LANDINGS</span><strong>{Number(pilotStats.landingCount || 0).toLocaleString()}</strong></div>
+          <div><span>ONLINE FLIGHTS</span><strong>{Number(pilotStats.onlineFlights || 0).toLocaleString()}</strong></div>
+          <div><span>ATC OPERATIONS</span><strong>{Number(pilotStats.atcOperations || 0).toLocaleString()}</strong></div>
+          <div><span>VIOLATIONS</span><strong>{Number(pilotStats.violations ?? pilotGrade?.total12MonthsViolations ?? 0).toLocaleString()}</strong></div>
+          <div><span>ATC RANK</span><strong>{pilotStats.atcRank == null ? '—' : pilotStats.atcRank}</strong></div>
+        </div>
+        <div className="pilot-log-title">RECENT FLIGHTS <span>PAGE 1</span></div>
+        {pilotFlights.length ? <div className="pilot-flight-log">{pilotFlights.slice(0,8).map((flight,i)=><div key={flight.id || i}><strong>{flight.callsign || 'Flight'}</strong><span>{flight.server || 'Multiplayer'}</span><b>{Number(flight.totalTime || 0).toFixed(0)} min</b></div>)}</div> : <div className="pilot-empty">No flight log entries were returned.</div>}
+      </>}
+      <small className="privacy-note">Profile lookup uses the official Infinite Flight Public API v3. Stats and flight records are displayed in this session only; Infinite Radar does not save them.</small>
+    </section></div>}
     <footer className="statusbar"><div><span className="pulse-dot"/> {token ? 'CONNECTED' : 'DISCONNECTED'} <b>·</b> {loading ? 'UPDATING' : 'SYSTEM READY'}</div><div><span>MAP: CARTO</span><b>·</b><span>DATA: INFINITE FLIGHT API V3</span><b>·</b><Clock3 size={13}/><span>{lastUpdate ? lastUpdate.toLocaleTimeString() : 'AWAITING DATA'}</span></div><div>INDEPENDENT COMMUNITY PROJECT</div></footer>
     {showSettings && <div className="modal-backdrop" onClick={() => setShowSettings(false)}><section className="settings-modal" onClick={e => e.stopPropagation()}><div className="modal-title"><div><span className="eyebrow">CONNECTION SETUP</span><h2>Infinite Flight API</h2></div><button className="icon-button" onClick={() => setShowSettings(false)}><X size={17}/></button></div><p>Infinite Radar uses Infinite Flight's official Public API v3 with OAuth sign-in. Create a <b>Public PKCE</b> client; no client secret or backend is needed.</p><label className="field-label">PUBLIC PKCE CLIENT ID</label><input className="client-input" value={clientId} onChange={e => setClientId(e.target.value)} placeholder="Paste your Infinite Flight Client ID"/><div className="redirect-box"><span>REGISTER THIS REDIRECT URI IN YOUR IF CLIENT</span><code>{redirectUri}</code><button onClick={() => navigator.clipboard?.writeText(redirectUri)}>Copy redirect URI</button></div><ol className="setup-steps"><li>Open Infinite Flight API Keys and create a Public PKCE client.</li><li>Add the redirect URI shown above to that client.</li><li>Paste the Client ID here and save.</li><li>Tap Connect and approve Infinite Radar.</li></ol><a className="api-link" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open Infinite Flight API Keys</a><button className="primary-button save-client" onClick={saveClient}>Save Client ID</button><small className="privacy-note">Your Client ID is saved on this device. Access tokens stay in this browser session. Live data is used only in memory and is not stored by Infinite Radar.</small></section></div>}
     {notice && <div className="toast" onClick={() => setNotice('')}>{notice}</div>}
