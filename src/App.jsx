@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Map, { Marker, Popup, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Activity, Plane, Search, Radio, Layers, X, Crosshair, ChevronRight, SlidersHorizontal, Globe2, ExternalLink, Settings, RefreshCw, AlertCircle } from 'lucide-react';
+import { Activity, Plane, Search, Radio, Layers, X, Crosshair, ChevronRight, SlidersHorizontal, Globe2, ExternalLink, Settings, RefreshCw, AlertCircle, MapPin, BarChart3, RadioTower, PlaneTakeoff, TrendingUp } from 'lucide-react';
 
 const POLL_MS = 30000;
 const SERVER_TYPES = [{ value: 'all', label: 'All sessions' }, { value: 'expert', label: 'Expert server' }, { value: 'casual', label: 'Casual server' }, { value: 'training', label: 'Training server' }];
@@ -45,6 +45,10 @@ function FitMap({ mapRef, flight }) {
 }
 function App() {
   const [showSettings, setShowSettings] = useState(false);
+  const [activeTool, setActiveTool] = useState('traffic');
+  const [atcStations, setAtcStations] = useState([]);
+  const [atcLoading, setAtcLoading] = useState(false);
+  const [trackCounts, setTrackCounts] = useState({});
   const [token, setToken] = useState('');
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState('altitude');
@@ -177,6 +181,11 @@ function App() {
     (f.callsign + ' ' + f.pilot + ' ' + f.aircraft + ' ' + f.from + ' ' + f.to).toLowerCase().includes(query.toLowerCase())
   ).sort((a,b) => sortBy === 'speed' ? b.speed-a.speed : sortBy === 'callsign' ? a.callsign.localeCompare(b.callsign) : b.altitude-a.altitude), [flights, query, sortBy]);
   const activeSession = sessions.find(s => s.id === sessionId);
+  const fleetSummary = useMemo(() => { const groups = new Map(); flights.forEach(f => { const key=f.aircraft||'Unknown aircraft'; groups.set(key,(groups.get(key)||0)+1); }); return [...groups.entries()].sort((a,b)=>b[1]-a[1]); },[flights]);
+  const airportSummary = useMemo(() => { const groups = new Map(); flights.forEach(f => [f.from,f.to].filter(v=>v&&v!=='----').forEach(code=>groups.set(code,(groups.get(code)||0)+1))); return [...groups.entries()].sort((a,b)=>b[1]-a[1]); },[flights]);
+  const mostTracked = useMemo(() => [...flights].sort((a,b)=>(trackCounts[b.id]||0)-(trackCounts[a.id]||0)),[flights,trackCounts]);
+  const loadAtc = useCallback(async () => { if(!token||!sessionId)return; setAtcLoading(true); try { const data=await apiFetch('/sessions/'+encodeURIComponent(sessionId)+'/atc'); setAtcStations(Array.isArray(data)?data:[]); } catch(e) { setError(e.message); } finally { setAtcLoading(false); } },[token,sessionId,apiFetch]);
+  useEffect(() => { if(activeTool==='atc') loadAtc(); },[activeTool,loadAtc]);
   const signOut = () => { setToken(''); setSessions([]); setFlights([]); setSelectedId(''); setRoute([]); setLastUpdate(null); setNotice('Radar feed paused.'); setError(''); };
   const loadPilotFlights = async () => {
     if (!pilotStats?.userId) return;
@@ -240,23 +249,33 @@ function App() {
     </header>
 
     <nav className="wp-rail">
-      <button className="selected" title="Live traffic"><Plane size={18}/></button>
-      <button onClick={()=>setShowPilot(true)} title="My pilot"><Activity size={18}/></button>
+      <button className={activeTool==='traffic'?'selected':''} onClick={()=>setActiveTool('traffic')} title="Live traffic"><Plane size={18}/></button>
+      <button className={activeTool==='atc'?'selected':''} onClick={()=>setActiveTool('atc')} title="Active ATC"><RadioTower size={18}/></button>
+      <button className={activeTool==='fleet'?'selected':''} onClick={()=>setActiveTool('fleet')} title="Fleet board"><PlaneTakeoff size={18}/></button>
+      <button className={activeTool==='airports'?'selected':''} onClick={()=>setActiveTool('airports')} title="Airports"><MapPin size={18}/></button>
+      <button className={activeTool==='tracked'?'selected':''} onClick={()=>setActiveTool('tracked')} title="Most tracked"><TrendingUp size={18}/></button>
+      <button className={activeTool==='stats'?'selected':''} onClick={()=>setActiveTool('stats')} title="Statistics"><BarChart3 size={18}/></button>
+      <button onClick={()=>setShowPilot(true)} title="Pilot profile"><Activity size={18}/></button>
       <button onClick={()=>setShowSettings(true)} title="Map settings"><Layers size={18}/></button>
       <span className="rail-spacer"/>
       <span className="rail-brand">IR</span>
     </nav>
 
     <aside className="wp-traffic-panel">
-      <div className="wp-panel-heading"><div><small>INFINITE FLIGHT · MULTIPLAYER</small><h1>Live traffic <span>{visibleFlights.length}</span></h1></div><button className="wp-panel-icon" onClick={()=>setFiltersOpen(v=>!v)} title="Filters"><SlidersHorizontal size={17}/></button></div>
-      <div className="wp-panel-tabs"><span className="active">Flights</span><span className="wp-count">{visibleFlights.length} visible</span><label className="wp-sort">SORT <select value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="altitude">Altitude</option><option value="speed">Speed</option><option value="callsign">Callsign</option></select></label></div>
+      <div className="wp-panel-heading"><div><small>INFINITE FLIGHT · MULTIPLAYER</small><h1>{({traffic:'Live traffic',atc:'Active ATC',fleet:'Fleet board',airports:'Airports',tracked:'Most tracked',stats:'Live statistics'})[activeTool]||'Live traffic'} <span>{activeTool==='atc'?atcStations.length:visibleFlights.length}</span></h1></div><button className="wp-panel-icon" onClick={()=>setFiltersOpen(v=>!v)} title="Filters"><SlidersHorizontal size={17}/></button></div>
+      <div className="wp-panel-tabs"><button className={activeTool==='traffic'?'active':''} onClick={()=>setActiveTool('traffic')}>Flights</button><button className={activeTool==='atc'?'active':''} onClick={()=>setActiveTool('atc')}>ATC</button><button className={activeTool==='fleet'?'active':''} onClick={()=>setActiveTool('fleet')}>Fleet</button><span className="wp-count">{visibleFlights.length} aircraft</span></div>
       {filtersOpen&&<div className="wp-filter-drawer"><label>SERVER<select value={server} onChange={e=>setServer(e.target.value)}>{SERVER_TYPES.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label>MAP STYLE<select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="dark">Night</option><option value="light">Light</option></select></label><label className="wp-check"><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/> Show selected route</label></div>}
       <div className="wp-list-meta"><span><i/>{token?'LIVE SESSION':'RADAR PREVIEW'}</span><span>{lastUpdate?lastUpdate.toLocaleTimeString():'—'}</span></div>
-      <div className="wp-flight-list">{visibleFlights.map(f=><button key={f.id} className={'wp-flight-row '+(selected?.id===f.id?'active':'')} onClick={()=>setSelectedId(f.id)}>
-        <span className="wp-aircraft-icon" style={{'--flight-color':f.color}}><Plane size={18}/></span>
-        <span className="wp-flight-info"><b>{f.callsign}</b><small>{f.aircraft}</small><span>{f.from}<i>→</i>{f.to}</span></span>
-        <span className="wp-flight-alt"><b>{Math.round(f.altitude/100)/10}k</b><small>FT</small></span>
-      </button>)}{!visibleFlights.length&&<div className="wp-empty"><Radio size={24}/><b>{token?'No flights in this session':'Waiting for live traffic'}</b><p>{token?'Try another server or clear your search.':'The map is ready. Live traffic will appear when the approved server feed is connected.'}</p></div>}</div>
+      <div className="wp-flight-list">
+        {activeTool==='traffic'&&<>{visibleFlights.map(f=><button key={f.id} className={'wp-flight-row '+(selected?.id===f.id?'active':'')} onClick={()=>{setSelectedId(f.id);setTrackCounts(v=>({...v,[f.id]:(v[f.id]||0)+1}));}}>
+          <span className="wp-aircraft-icon" style={{'--flight-color':f.color}}><Plane size={18}/></span><span className="wp-flight-info"><b>{f.callsign}</b><small>{f.aircraft}</small><span>{f.from}<i>→</i>{f.to}</span></span><span className="wp-flight-alt"><b>{Math.round(f.altitude/100)/10}k</b><small>FT</small></span>
+        </button>)}{!visibleFlights.length&&<div className="wp-empty"><Radio size={24}/><b>{token?'No flights in this session':'Waiting for live traffic'}</b><p>{token?'Try another server or clear your search.':'The map is ready. Live traffic will appear when the approved server feed is connected.'}</p></div>}</>}
+        {activeTool==='atc'&&(atcLoading?<div className="wp-empty">Loading active controllers…</div>:atcStations.length?atcStations.map((a,i)=><div className="wp-feature-row" key={a.id||a.callsign||i}><span className="wp-feature-icon"><RadioTower size={17}/></span><span><b>{a.callsign||a.username||a.name||'ATC station'}</b><small>{a.frequency||a.frequencyMHz||'Frequency unavailable'}</small></span><em>ONLINE</em></div>):<div className="wp-empty"><RadioTower size={24}/><b>No active ATC listed</b><p>Choose a multiplayer server. Controller data is loaded from the live session.</p></div>)}
+        {activeTool==='fleet'&&<>{fleetSummary.map(([name,count])=><div className="wp-feature-row" key={name}><span className="wp-feature-icon"><PlaneTakeoff size={17}/></span><span><b>{name}</b><small>Currently airborne</small></span><em>{count} aircraft</em></div>)}{!fleetSummary.length&&<div className="wp-empty">Fleet data appears when aircraft are online.</div>}</>}
+        {activeTool==='airports'&&<>{airportSummary.map(([code,count])=><button className="wp-feature-row wp-feature-button" key={code} onClick={()=>{setQuery(code);setActiveTool('traffic')}}><span className="wp-feature-icon"><MapPin size={17}/></span><span><b>{code}</b><small>Departure / arrival in current traffic</small></span><em>{count} flights</em></button>)}{!airportSummary.length&&<div className="wp-empty"><MapPin size={24}/><b>Airport activity</b><p>Airport codes appear here from live flight routes.</p></div>}</>}
+        {activeTool==='tracked'&&<>{mostTracked.map(f=><button className="wp-feature-row wp-feature-button" key={f.id} onClick={()=>setSelectedId(f.id)}><span className="wp-feature-icon"><TrendingUp size={17}/></span><span><b>{f.callsign}</b><small>{f.aircraft} · {f.pilot}</small></span><em>{trackCounts[f.id]||0} views</em></button>)}{!mostTracked.length&&<div className="wp-empty">Aircraft you select will appear here as most tracked during this visit.</div>}</>}
+        {activeTool==='stats'&&<div className="wp-stat-grid"><div><small>LIVE AIRCRAFT</small><b>{flights.length}</b></div><div><small>VISIBLE RESULTS</small><b>{visibleFlights.length}</b></div><div><small>AIRCRAFT TYPES</small><b>{fleetSummary.length}</b></div><div><small>ACTIVE AIRPORTS</small><b>{airportSummary.length}</b></div><div><small>SELECTED SERVER</small><b>{activeSession?.name||'All sessions'}</b></div><div><small>LAST UPDATE</small><b>{lastUpdate?lastUpdate.toLocaleTimeString():'Waiting'}</b></div></div>}
+      </div>
       <div className="wp-panel-footer"><span><i/>{token?'Shared live feed':'INFINITE RADAR'}</span><button onClick={refresh} disabled={!token||loading}><RefreshCw size={14}/>{loading?'Updating':'Refresh'}</button></div>
     </aside>
 
@@ -275,7 +294,7 @@ function App() {
 
     {showPilot&&<div className="modal-scrim" onClick={()=>setShowPilot(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">PILOT PROFILE</span><h2>My Pilot</h2></div><button className="glass-icon" onClick={()=>setShowPilot(false)}><X size={16}/></button></div><p>Pilot profile lookup currently needs an authenticated Infinite Flight session.</p>{!token&&<div className="inline-warning">Pilot lookup is unavailable until the public radar feed is configured.</div>}<div className="pilot-form"><input value={pilotUsername} onChange={e=>setPilotUsername(e.target.value)} placeholder="Forum username or pilot hash" onKeyDown={e=>e.key==='Enter'&&lookupPilot()}/><button className="connect-cta" onClick={lookupPilot} disabled={!token||pilotLoading}>{pilotLoading?'Loading…':'Load stats'}</button></div>{pilotError&&<div className="inline-warning">{pilotError}</div>}{pilotStats&&<><div className="pilot-identity"><b>{pilotStats.discourseUsername||pilotUsername}</b><span>Grade {pilotStats.grade??'—'}</span></div><div className="pilot-grid"><div><small>TOTAL XP</small><b>{Number(pilotStats.xp??pilotGrade?.totalXP??0).toLocaleString()}</b></div><div><small>FLIGHT TIME</small><b>{(Number(pilotStats.flightTime||0)/60).toFixed(1)} hrs</b></div><div><small>LANDINGS</small><b>{Number(pilotStats.landingCount||0).toLocaleString()}</b></div><div><small>ONLINE FLIGHTS</small><b>{Number(pilotStats.onlineFlights||0).toLocaleString()}</b></div><div><small>ATC OPERATIONS</small><b>{Number(pilotStats.atcOperations||0).toLocaleString()}</b></div><div><small>VIOLATIONS</small><b>{Number(pilotStats.violations??pilotGrade?.total12MonthsViolations??0).toLocaleString()}</b></div></div><button className="secondary-action" onClick={loadPilotFlights} disabled={pilotLoading}>Load recent flights</button>{pilotFlights.map((f,i)=><div className="log-row" key={f.id||i}><b>{f.callsign||'Flight'}</b><span>{f.server||'Multiplayer'}</span><span>{Number(f.totalTime||0).toFixed(0)} min</span></div>)}</>}<small className="modal-note">Data is retrieved from Infinite Flight API and is not saved by this site.</small></section></div>}
     {showSettings&&<div className="modal-scrim" onClick={()=>setShowSettings(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">MAP & DATA</span><h2>Settings</h2></div><button className="glass-icon" onClick={()=>setShowSettings(false)}><X size={16}/></button></div><p>Map appearance and radar data source.</p><div className="wp-settings-row"><span>Map style</span><div className="wp-style-switch"><button className={mapStyle==='dark'?'active':''} onClick={()=>setMapStyle('dark')}>Dark</button><button className={mapStyle==='light'?'active':''} onClick={()=>setMapStyle('light')}>Light</button></div></div>
-      <div className="wp-settings-row"><span>Connection</span><b>{token?'Shared server feed':'Not connected'}</b></div><div className="wp-settings-row"><span>Show flight route</span><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/></div><div className="inline-warning">Visitors do not sign in. Infinite Radar uses its own approved Server-to-Server client through the Cloudflare Worker. The Client Secret must stay in Worker secrets, never in this website.</div><button className="connect-cta" onClick={connect}>Test server connection</button><a className="api-anchor" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Infinite Flight API settings</a></section></div>}
+      <div className="wp-settings-row"><span>Connection</span><b>{token?'Shared server feed':'Not connected'}</b></div><div className="wp-settings-row"><span>Show flight route</span><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/></div><div className="inline-warning">The live map is public and does not require sign-in. Optional Infinite Flight account features can be added separately; the shared server feed remains available to everyone. The Client Secret must stay in Worker secrets, never in this website.</div><button className="connect-cta" onClick={connect}>Test server connection</button><a className="api-anchor" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Infinite Flight API settings</a></section></div>}
     {notice&&<button className="radar-toast" onClick={()=>setNotice('')}>{notice}</button>}
   </div>;
 }
