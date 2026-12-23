@@ -127,3 +127,45 @@ body{overscroll-behavior:none}
   .flight-main small,.empty-list,.empty-details,.telemetry span{font-size:11px}
   .telemetry strong{font-size:13px}
 }
+
+
+/* Personal pilot dashboard */
+.pilot-modal{width:min(650px,100%);max-height:min(91dvh,820px);overflow:auto;padding:24px;border:1px solid #35495a;border-radius:20px;background:linear-gradient(155deg,#192936 0%,#101a24 52%,#0c141d 100%);box-shadow:0 28px 100px #000c;color:#edf4fa}
+.pilot-modal .modal-title h2{font-size:25px;letter-spacing:-.8px}
+.pilot-intro{margin:0 0 17px;color:#a8b8c6;font-size:12px;line-height:1.65}
+.pilot-lookup{display:flex;gap:9px;margin:14px 0 18px}
+.pilot-lookup input{min-width:0;flex:1;padding:12px 13px;border:1px solid #34495a;border-radius:10px;background:#0c1721;color:#edf6fd;outline:none;font-size:12px}
+.pilot-lookup input:focus{border-color:#80b9d6;box-shadow:0 0 0 3px #80b9d61c}
+.pilot-lookup .primary-button{margin:0;min-width:126px}
+.pilot-lookup .primary-button:disabled{opacity:.45;cursor:not-allowed}
+.pilot-connect-note,.pilot-empty{padding:13px;border:1px solid #35495a;border-radius:10px;background:#14212c;color:#9eb1c1;font-size:11px;line-height:1.6}
+.pilot-profile-heading{display:flex;align-items:center;gap:12px;padding:16px 0;border-top:1px solid #293a48;border-bottom:1px solid #293a48}
+.pilot-avatar{width:45px;height:45px;display:grid;place-items:center;border-radius:13px;background:#203b4d;color:#a7d8ef}
+.pilot-profile-heading>div:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0}
+.pilot-profile-heading strong{font-size:14px}
+.pilot-profile-heading span{font-size:10px;color:#91a5b5}
+.pilot-profile-heading .pilot-grade{margin-left:auto;padding:7px 10px;border:1px solid #476174;border-radius:8px;background:#1c3443;color:#c5e5f4;font-size:10px;font-weight:800;white-space:nowrap}
+.pilot-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 20px}
+.pilot-stat-grid>div{min-width:0;padding:13px 11px;border:1px solid #2b3e4d;border-radius:11px;background:linear-gradient(145deg,#1a2b38,#14212b)}
+.pilot-stat-grid span{display:block;margin-bottom:7px;color:#91a5b5;font-size:9px;font-weight:700;letter-spacing:.65px}
+.pilot-stat-grid strong{display:block;color:#f0f6fb;font-size:17px;font-weight:750;letter-spacing:-.4px;overflow-wrap:anywhere}
+.pilot-log-title{display:flex;justify-content:space-between;margin:0 0 9px;color:#a6b7c5;font-size:10px;font-weight:800;letter-spacing:.8px}
+.pilot-log-title span{color:#72899b;font-weight:600}
+.pilot-flight-log{border:1px solid #293a48;border-radius:11px;overflow:hidden}
+.pilot-flight-log>div{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;padding:11px 13px;border-bottom:1px solid #293a48;font-size:11px}
+.pilot-flight-log>div:last-child{border-bottom:0}
+.pilot-flight-log strong{color:#e4edf4;font-family:ui-monospace,monospace}
+.pilot-flight-log span{color:#91a5b5}
+.pilot-flight-log b{color:#b7d5e6;font-weight:650}
+.pilot-modal .privacy-note{margin-top:15px}
+@media(max-width:600px){
+ .pilot-modal{padding:17px;border-radius:16px}
+ .pilot-lookup{flex-direction:column}
+ .pilot-lookup .primary-button{width:100%}
+ .pilot-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .pilot-stat-grid>div{padding:12px}
+ .pilot-stat-grid strong{font-size:16px}
+ .pilot-flight-log>div{grid-template-columns:1fr auto;gap:5px}
+ .pilot-flight-log span{grid-column:1;grid-row:2}
+ .pilot-flight-log b{grid-column:2;grid-row:1/3}
+}
