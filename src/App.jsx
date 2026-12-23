@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { MapContainer, TileLayer, Marker, Popup, Polyline, ZoomControl, useMap } from 'react-leaflet';
-import L from 'leaflet';
-import { Activity, Plane, Search, Radio, Layers, X, Crosshair, ChevronRight, SlidersHorizontal, Globe2, ExternalLink, LogIn, LogOut, Settings, RefreshCw, AlertCircle } from 'lucide-react';
+import Map, { Marker, Popup, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { Activity, Plane, Search, Radio, Layers, X, Crosshair, ChevronRight, SlidersHorizontal, Globe2, ExternalLink, Settings, RefreshCw, AlertCircle } from 'lucide-react';
 
 const API = 'https://api.infiniteflight.com/public/v3';
 const AUTH = 'https://api.infiniteflight.com/auth/v2';
@@ -45,18 +45,13 @@ function normalizeFlight(f, index) {
     raw: f
   };
 }
-function planeIcon(color, selected, heading) {
-  return L.divIcon({
-    className: 'plane-marker-wrap',
-    html: '<div class="plane-marker ' + (selected ? 'selected' : '') + '" style="--plane-color:' + color + ';transform:rotate(' + heading + 'deg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16Z" fill="currentColor"/></svg></div>',
-    iconSize: [36, 36], iconAnchor: [18, 18]
-  });
-}
-function FitMap({ flight }) {
-  const map = useMap();
+function FitMap({ mapRef, flight }) {
   useEffect(() => {
-    if (flight && Number.isFinite(flight.lat) && Number.isFinite(flight.lng)) map.flyTo([flight.lat, flight.lng], Math.max(map.getZoom(), 5), { duration: 0.8 });
-  }, [flight?.id, map]);
+    const map = mapRef.current?.getMap?.();
+    if (map && flight && Number.isFinite(flight.lat) && Number.isFinite(flight.lng)) {
+      map.flyTo({ center: [flight.lng, flight.lat], zoom: Math.max(map.getZoom(), 5), duration: 850 });
+    }
+  }, [flight?.id, mapRef]);
   return null;
 }
 function App() {
@@ -81,6 +76,7 @@ function App() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [showRoutes, setShowRoutes] = useState(true);
   const [mapStyle, setMapStyle] = useState('colorful');
+  const mapRef = useRef(null);
   const [loading, setLoading] = useState(false);
   const [lastUpdate, setLastUpdate] = useState(null);
   const [error, setError] = useState('');
@@ -284,24 +280,39 @@ function App() {
   };
 
   return <div className="radar-app">
-    <MapContainer center={[22,112]} zoom={3} minZoom={2} maxZoom={13} zoomControl={false} scrollWheelZoom touchZoom doubleClickZoom worldCopyJump className="radar-map">
-      <TileLayer attribution="Tiles &copy; Esri &mdash; OpenStreetMap contributors" url={mapStyle==='dark'?'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'} updateWhenZooming={false} updateWhenIdle keepBuffer={4}/>
-      <ZoomControl position="bottomright"/><FitMap flight={selected}/>
-      {showRoutes&&route.length>1&&<Polyline positions={route} pathOptions={{color:'#f39a52',weight:3,opacity:.9,dashArray:'8 7'}}/>}
-      {visibleFlights.map(f=><Marker key={f.id} position={[f.lat,f.lng]} icon={planeIcon(f.color,selected?.id===f.id,f.heading)} eventHandlers={{click:()=>setSelectedId(f.id)}}><Popup><b>{f.callsign}</b><br/>{f.pilot}<br/>{f.from} → {f.to}</Popup></Marker>)}
-    </MapContainer>
+    <Map
+      ref={mapRef}
+      initialViewState={{longitude:112,latitude:22,zoom:2.7}}
+      minZoom={1.5}
+      maxZoom={17}
+      mapStyle={mapStyle==='dark'?'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json':'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json'}
+      attributionControl={true}
+      dragRotate={false}
+      pitchWithRotate={false}
+      touchPitch={false}
+      cooperativeGestures={false}
+      className="radar-map"
+    >
+      <NavigationControl position="bottom-right" showCompass={false}/>
+      <FitMap mapRef={mapRef} flight={selected}/>
+      {showRoutes&&route.length>1&&<Source id="flight-route" type="geojson" data={{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:route.map(p=>[p[1],p[0]])}}}><Layer id="flight-route-line" type="line" paint={{'line-color':'#ff8a35','line-width':3,'line-opacity':0.9,'line-dasharray':[2,2]}}/></Source>}
+      {visibleFlights.map(f=><Marker key={f.id} longitude={f.lng} latitude={f.lat} anchor="center" rotation={f.heading}>
+        <button className={'plane-marker '+(selected?.id===f.id?'selected':'')} style={{'--plane-color':f.color}} onClick={()=>setSelectedId(f.id)} aria-label={'Select '+f.callsign}><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16Z" fill="currentColor"/></svg></button>
+      </Marker>)}
+      {selected&&<Popup longitude={selected.lng} latitude={selected.lat} anchor="bottom" closeButton={false} closeOnClick={false} offset={24}><b>{selected.callsign}</b><br/>{selected.pilot}<br/>{selected.from} → {selected.to}</Popup>}
+    </Map>
     <header className="radar-top">
       <a className="radar-brand" href="#"><span className="brand-glyph"><Radio size={19}/></span><span><b>INFINITE RADAR</b><small>LIVE FLIGHT INTELLIGENCE</small></span></a>
       <div className="radar-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search callsign, pilot, aircraft or airport"/></div>
-      <div className="radar-top-actions"><span className={'live-state '+(token?'is-live':'')}><i/>{token?'LIVE':'OFFLINE'}</span><button className="glass-icon" onClick={()=>setShowPilot(true)} title="My Pilot"><Activity size={17}/></button><button className="glass-icon" onClick={()=>setShowSettings(true)} title="Settings"><Settings size={17}/></button>{token?<button className="connect-cta" onClick={signOut}><LogOut size={15}/> Disconnect</button>:<button className="connect-cta" onClick={connect}><LogIn size={15}/> Connect</button>}</div>
+      <div className="radar-top-actions"><span className={'live-state '+(token?'is-live':'')}><i/>{token?'LIVE':'OFFLINE'}</span><button className="glass-icon" onClick={()=>setShowPilot(true)} title="My Pilot"><Activity size={17}/></button><button className="glass-icon" onClick={()=>setShowSettings(true)} title="Settings"><Settings size={17}/></button><span className={'feed-state '+(token?'is-live':'')}>{token?'FEED ACTIVE':'RADAR STANDBY'}</span></div>
     </header>
     <section className="traffic-dock">
       <div className="dock-head"><div><span className="micro-label">WORLDWIDE TRAFFIC</span><h1>Live flights <span>{visibleFlights.length}</span></h1></div><button className="glass-icon" onClick={()=>setFiltersOpen(v=>!v)}><SlidersHorizontal size={16}/></button></div>
-      <div className="dock-controls"><label className="session-control"><Globe2 size={15}/><select value={sessionId} onChange={e=>setSessionId(e.target.value)} disabled={!token}><option value="">{token?'Choose server':'Connect to view servers'}</option>{visibleSessions.map(s=><option key={s.id} value={s.id}>{s.name} · {s.userCount??'—'} pilots</option>)}</select></label><button className={'filter-chip '+(filtersOpen?'active':'')} onClick={()=>setFiltersOpen(v=>!v)}><SlidersHorizontal size={14}/> Filters</button></div>
+      <div className="dock-controls"><label className="session-control"><Globe2 size={15}/><select value={sessionId} onChange={e=>setSessionId(e.target.value)} disabled={!token}><option value="">{token?'Choose server':'Live feed not configured'}</option>{visibleSessions.map(s=><option key={s.id} value={s.id}>{s.name} · {s.userCount??'—'} pilots</option>)}</select></label><button className={'filter-chip '+(filtersOpen?'active':'')} onClick={()=>setFiltersOpen(v=>!v)}><SlidersHorizontal size={14}/> Filters</button></div>
       {filtersOpen&&<div className="filter-drawer"><label>SERVER<select value={server} onChange={e=>setServer(e.target.value)}>{SERVER_TYPES.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label>MAP<select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="colorful">Classic</option><option value="dark">Night</option></select></label><label className="route-toggle"><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/> Route line</label></div>}
-      <div className="traffic-summary"><span><i/>{token?'Infinite Flight connected':'Waiting for connection'}</span><span>{activeSession?.userCount??'—'} pilots</span></div>
-      <div className="traffic-list">{visibleFlights.map(f=><button key={f.id} className={'traffic-row '+(selected?.id===f.id?'chosen':'')} onClick={()=>setSelectedId(f.id)}><span className="traffic-plane" style={{'--flight-color':f.color}}><Plane size={17}/></span><span className="traffic-copy"><b>{f.callsign}</b><small>{f.pilot} · {f.aircraft}</small><span>{f.from}<i>→</i>{f.to}</span></span><ChevronRight size={15}/></button>)}{!visibleFlights.length&&<div className="traffic-empty"><Radio size={24}/><b>{token?'No active flights':'Your radar is ready'}</b><p>{token?'Try another server or clear your search.':'Connect to Infinite Flight to see live multiplayer traffic.'}</p>{!token&&<button onClick={connect}>Connect Infinite Flight</button>}</div>}</div>
-      <div className="dock-foot"><span className="pulse-dot"/>{token?'Refreshes every 30 seconds':'Infinite Flight Public API v3'}<button onClick={refresh} disabled={!token}><RefreshCw size={13}/> Refresh</button></div>
+      <div className="traffic-summary"><span><i/>{token?'Infinite Flight connected':'Public radar feed not configured'}</span><span>{activeSession?.userCount??'—'} pilots</span></div>
+      <div className="traffic-list">{visibleFlights.map(f=><button key={f.id} className={'traffic-row '+(selected?.id===f.id?'chosen':'')} onClick={()=>setSelectedId(f.id)}><span className="traffic-plane" style={{'--flight-color':f.color}}><Plane size={17}/></span><span className="traffic-copy"><b>{f.callsign}</b><small>{f.pilot} · {f.aircraft}</small><span>{f.from}<i>→</i>{f.to}</span></span><ChevronRight size={15}/></button>)}{!visibleFlights.length&&<div className="traffic-empty"><Radio size={24}/><b>{token?'No active flights':'Radar is ready'}</b><p>{token?'Try another server or clear your search.':'A public server feed is required to display live traffic.'}</p></div>}</div>
+      <div className="dock-foot"><span className="pulse-dot"/>{token?'Refreshes every 30 seconds':'INFINITE FLIGHT LIVE API'}<button onClick={refresh} disabled={!token}><RefreshCw size={13}/> Refresh</button></div>
     </section>
     <div className="map-status"><i/>{activeSession?.name||'WORLD VIEW'} <b>·</b> {lastUpdate?lastUpdate.toLocaleTimeString():'NO LIVE DATA'}</div>
     <div className="map-actions"><button onClick={()=>setShowRoutes(v=>!v)}><Layers size={16}/> Route</button><button onClick={()=>selected&&window.dispatchEvent(new CustomEvent('ir-locate'))}><Crosshair size={16}/> Locate</button></div>
@@ -314,8 +325,8 @@ function App() {
     </section>}
     {error&&<div className="radar-error"><AlertCircle size={16}/>{error}<button onClick={()=>setError('')}><X size={14}/></button></div>}
     <div className="radar-attribution">INFINITE RADAR <span>UNOFFICIAL COMMUNITY PROJECT</span></div>
-    {showPilot&&<div className="modal-scrim" onClick={()=>setShowPilot(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">PILOT PROFILE</span><h2>My Pilot</h2></div><button className="glass-icon" onClick={()=>setShowPilot(false)}><X size={16}/></button></div><p>Connect Infinite Flight, then enter your linked forum username or 8-character pilot hash.</p>{!token&&<div className="inline-warning">Connect your Infinite Flight account first.</div>}<div className="pilot-form"><input value={pilotUsername} onChange={e=>setPilotUsername(e.target.value)} placeholder="Forum username or pilot hash" onKeyDown={e=>e.key==='Enter'&&lookupPilot()}/><button className="connect-cta" onClick={lookupPilot} disabled={!token||pilotLoading}>{pilotLoading?'Loading…':'Load stats'}</button></div>{pilotError&&<div className="inline-warning">{pilotError}</div>}{pilotStats&&<><div className="pilot-identity"><b>{pilotStats.discourseUsername||pilotUsername}</b><span>Grade {pilotStats.grade??'—'}</span></div><div className="pilot-grid"><div><small>TOTAL XP</small><b>{Number(pilotStats.xp??pilotGrade?.totalXP??0).toLocaleString()}</b></div><div><small>FLIGHT TIME</small><b>{(Number(pilotStats.flightTime||0)/60).toFixed(1)} hrs</b></div><div><small>LANDINGS</small><b>{Number(pilotStats.landingCount||0).toLocaleString()}</b></div><div><small>ONLINE FLIGHTS</small><b>{Number(pilotStats.onlineFlights||0).toLocaleString()}</b></div><div><small>ATC OPERATIONS</small><b>{Number(pilotStats.atcOperations||0).toLocaleString()}</b></div><div><small>VIOLATIONS</small><b>{Number(pilotStats.violations??pilotGrade?.total12MonthsViolations??0).toLocaleString()}</b></div></div><button className="secondary-action" onClick={loadPilotFlights} disabled={pilotLoading}>Load recent flights</button>{pilotFlights.map((f,i)=><div className="log-row" key={f.id||i}><b>{f.callsign||'Flight'}</b><span>{f.server||'Multiplayer'}</span><span>{Number(f.totalTime||0).toFixed(0)} min</span></div>)}</>}<small className="modal-note">Data is retrieved from Infinite Flight API and is not saved by this site.</small></section></div>}
-    {showSettings&&<div className="modal-scrim" onClick={()=>setShowSettings(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">CONNECTION</span><h2>Infinite Flight API</h2></div><button className="glass-icon" onClick={()=>setShowSettings(false)}><X size={16}/></button></div><p>Use an Infinite Flight Public PKCE client. No client secret is needed.</p><label className="modal-label">PUBLIC PKCE CLIENT ID</label><input className="modal-input" value={clientId} onChange={e=>setClientId(e.target.value)} placeholder="Paste your Client ID"/><div className="redirect-panel"><small>REGISTER THIS REDIRECT URI</small><code>{redirectUri}</code><button className="secondary-action" onClick={()=>navigator.clipboard?.writeText(redirectUri)}>Copy redirect URI</button></div><ol className="setup-list"><li>Create a Public PKCE client in Infinite Flight API Keys.</li><li>Add this exact redirect URI to the client.</li><li>Paste the Client ID above and save.</li></ol><a className="api-anchor" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Open Infinite Flight API Keys</a><button className="connect-cta save-connection" onClick={saveClient}>Save Client ID</button></section></div>}
+    {showPilot&&<div className="modal-scrim" onClick={()=>setShowPilot(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">PILOT PROFILE</span><h2>My Pilot</h2></div><button className="glass-icon" onClick={()=>setShowPilot(false)}><X size={16}/></button></div><p>Pilot profile lookup currently needs an authenticated Infinite Flight session.</p>{!token&&<div className="inline-warning">Pilot lookup is unavailable until the public radar feed is configured.</div>}<div className="pilot-form"><input value={pilotUsername} onChange={e=>setPilotUsername(e.target.value)} placeholder="Forum username or pilot hash" onKeyDown={e=>e.key==='Enter'&&lookupPilot()}/><button className="connect-cta" onClick={lookupPilot} disabled={!token||pilotLoading}>{pilotLoading?'Loading…':'Load stats'}</button></div>{pilotError&&<div className="inline-warning">{pilotError}</div>}{pilotStats&&<><div className="pilot-identity"><b>{pilotStats.discourseUsername||pilotUsername}</b><span>Grade {pilotStats.grade??'—'}</span></div><div className="pilot-grid"><div><small>TOTAL XP</small><b>{Number(pilotStats.xp??pilotGrade?.totalXP??0).toLocaleString()}</b></div><div><small>FLIGHT TIME</small><b>{(Number(pilotStats.flightTime||0)/60).toFixed(1)} hrs</b></div><div><small>LANDINGS</small><b>{Number(pilotStats.landingCount||0).toLocaleString()}</b></div><div><small>ONLINE FLIGHTS</small><b>{Number(pilotStats.onlineFlights||0).toLocaleString()}</b></div><div><small>ATC OPERATIONS</small><b>{Number(pilotStats.atcOperations||0).toLocaleString()}</b></div><div><small>VIOLATIONS</small><b>{Number(pilotStats.violations??pilotGrade?.total12MonthsViolations??0).toLocaleString()}</b></div></div><button className="secondary-action" onClick={loadPilotFlights} disabled={pilotLoading}>Load recent flights</button>{pilotFlights.map((f,i)=><div className="log-row" key={f.id||i}><b>{f.callsign||'Flight'}</b><span>{f.server||'Multiplayer'}</span><span>{Number(f.totalTime||0).toFixed(0)} min</span></div>)}</>}<small className="modal-note">Data is retrieved from Infinite Flight API and is not saved by this site.</small></section></div>}
+    {showSettings&&<div className="modal-scrim" onClick={()=>setShowSettings(false)}><section className="radar-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="micro-label">CONNECTION</span><h2>Infinite Flight API</h2></div><button className="glass-icon" onClick={()=>setShowSettings(false)}><X size={16}/></button></div><p>The public radar should use an approved server-to-server client. Its secret belongs on the server, never in this browser.</p><div className="inline-warning">No visitor sign-in button: this needs a Confidential client with “Allow server-to-server access”, approval from Infinite Flight, and server-side credentials in Vercel environment variables.</div><a className="api-anchor" href="https://infiniteflight.com/account/api-keys" target="_blank" rel="noreferrer"><ExternalLink size={14}/> Infinite Flight API settings</a></section></div>}
     {notice&&<button className="radar-toast" onClick={()=>setNotice('')}>{notice}</button>}
   </div>;
 }
