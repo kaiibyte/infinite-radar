@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Map, { Marker, Popup, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
+import MapGL, { Marker, Popup, Source, Layer, NavigationControl } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Activity, Plane, Search, Radio, Layers, X, Crosshair, ChevronRight, SlidersHorizontal, Globe2, ExternalLink, Settings, RefreshCw, AlertCircle, MapPin, BarChart3, RadioTower, PlaneTakeoff, TrendingUp, Users, CalendarDays, PlaneLanding, History } from 'lucide-react';
 
@@ -234,7 +234,7 @@ function App() {
   };
 
   return <div className="radar-app waypoint-shell">
-    <Map ref={mapRef} initialViewState={{longitude:112,latitude:22,zoom:2.7}} minZoom={1.5} maxZoom={17}
+    <MapGL ref={mapRef} initialViewState={{longitude:112,latitude:22,zoom:2.7}} minZoom={1.5} maxZoom={17}
       mapStyle={mapFallback ? FALLBACK_MAP_STYLE : (mapStyle==='dark'?'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json':'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json')}
       onError={() => { if (!mapFallback) { setMapFallback(true); setNotice('Using backup OpenStreetMap tiles because the primary map style failed to load.'); } }}
       attributionControl dragRotate={false} pitchWithRotate={false} touchPitch={false} cooperativeGestures={false} className="radar-map">
@@ -243,7 +243,7 @@ function App() {
       {showRoutes&&route.length>1&&<Source id="flight-route" type="geojson" data={{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:route.map(p=>[p[1],p[0]])}}}><Layer id="flight-route-line" type="line" paint={{'line-color':'#8c72ff','line-width':2.5,'line-opacity':.95}}/></Source>}
       {visibleFlights.map(f=><Marker key={f.id} longitude={f.lng} latitude={f.lat} anchor="center" rotation={f.heading}><button className={'plane-marker '+(selected?.id===f.id?'selected':'')} style={{'--plane-color':f.color}} onClick={()=>setSelectedId(f.id)} aria-label={'Select '+f.callsign}><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5L21 16Z" fill="currentColor"/></svg></button></Marker>)}
       {selected&&<Popup longitude={selected.lng} latitude={selected.lat} anchor="bottom" closeButton={false} closeOnClick={false} offset={23}><b>{selected.callsign}</b><br/>{selected.aircraft}<br/>{selected.from} → {selected.to}</Popup>}
-    </Map>
+    </MapGL>
 
     <header className="wp-topbar">
       <a className="wp-brand" href="#"><span className="wp-brand-mark"><Radio size={19}/></span><b>INFINITE RADAR</b></a>
