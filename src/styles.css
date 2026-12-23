@@ -67,3 +67,35 @@
 .statusbar{background:#0d131b;border-color:#202a36;font-family:'DM Sans',sans-serif}
 @media(max-width:1100px){.workspace{grid-template-columns:270px minmax(0,1fr)}}
 @media(max-width:700px){.topbar{height:60px}.workspace{display:block}.details-panel{background:#101720f5}.map-legend{background:#111b26ed}}
+
+
+/* Live API connection controls and responsive setup panel */
+.connection i{background:#e3aa5c}
+.connection.connected i{background:#6fdaa9;box-shadow:0 0 9px #6fdaa988}
+.connect-button{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #3c647b;border-radius:9px;background:#1c3b4e;color:#d8f2ff;font-size:10px;font-weight:700}
+.connect-button:hover{filter:brightness(1.18)}
+.tool-button:disabled{opacity:.4;cursor:not-allowed}
+.empty-list,.empty-details{padding:22px 18px;color:#8194a8;font-size:11px;line-height:1.65}
+.empty-details{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:210px;gap:12px}
+.empty-details svg{color:#7abbd8}
+.coordinates{padding:0 18px 16px;color:#71869c;font:9px 'DM Mono';letter-spacing:.6px}
+.coordinates b{display:block;margin-top:6px;color:#c3d5e4;font-size:11px;letter-spacing:0}
+.last-update{margin:auto 17px 18px;color:#7e94a8;font:9px 'DM Mono'}
+.last-update .pulse-dot{background:#6fdaa9}
+.modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:#02070dcc;backdrop-filter:blur(10px)}
+.settings-modal{width:min(520px,100%);max-height:min(90dvh,760px);overflow:auto;padding:23px;border:1px solid #34495c;border-radius:18px;background:linear-gradient(145deg,#172534,#0d1621);box-shadow:0 24px 90px #000b;color:#e7eff7}
+.modal-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-title h2{margin:5px 0 0;font-size:21px}
+.settings-modal>p{font-size:12px;line-height:1.7;color:#9eb0c1}
+.field-label,.redirect-box>span{display:block;margin:18px 0 8px;color:#7f96ab;font:9px 'DM Mono';letter-spacing:1px}
+.client-input{width:100%;padding:12px 13px;border:1px solid #354b60;border-radius:9px;background:#0b1520;color:#e8f4ff;outline:none;font-size:12px}
+.client-input:focus{border-color:#73c9ec;box-shadow:0 0 0 3px #73c9ec20}
+.redirect-box{margin-top:14px;padding:12px;border:1px solid #2d4358;border-radius:10px;background:#0d1925}
+.redirect-box code{display:block;overflow-wrap:anywhere;color:#c8e7f7;font-size:10px;line-height:1.6}
+.redirect-box button{margin-top:9px;padding:5px 9px;border:1px solid #3b586e;border-radius:6px;background:#1a3042;color:#b9d9e9;font-size:10px}
+.setup-steps{padding-left:19px;color:#a5b6c6;font-size:11px;line-height:1.8}
+.api-link{display:inline-flex;align-items:center;gap:7px;margin:5px 0 14px;color:#8bd3f0;text-decoration:none;font-size:11px}
+.save-client{width:100%;margin:0 0 12px}
+.privacy-note{display:block;color:#74899c;font-size:9px;line-height:1.6}
+.toast{position:fixed;z-index:1300;left:50%;bottom:42px;transform:translateX(-50%);padding:10px 15px;border:1px solid #45667b;border-radius:10px;background:#142b3b;color:#d8f2ff;font-size:11px;box-shadow:0 8px 35px #0008;cursor:pointer}
+@media(max-width:700px){.connect-button{padding:8px}.connect-button span{display:none}.settings-modal{padding:18px;border-radius:15px}.toast{bottom:35px;width:max-content;max-width:90vw}}
