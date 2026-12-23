@@ -15,3 +15,30 @@
 @media(max-width:650px){.wp-topbar{top:7px;left:7px;right:7px;height:48px;padding:0 8px;gap:8px}.wp-brand{min-width:0;gap:6px}.wp-brand-mark{width:27px;height:27px}.wp-brand b{font-size:9px;letter-spacing:.5px}.wp-search{display:none}.wp-server{margin-left:auto;height:31px;padding:0 6px}.wp-server select{width:82px;font-size:9px}.wp-live{font-size:8px}.wp-top-icon{width:29px;height:29px}.wp-rail{display:none}.wp-traffic-panel{top:auto;left:7px;right:7px;bottom:7px;width:auto;height:38dvh;max-height:360px;border-radius:10px}.wp-panel-heading{padding:11px 12px 8px}.wp-panel-heading h1{font-size:16px}.wp-panel-tabs{height:33px;padding:0 12px}.wp-list-meta{padding:7px 12px}.wp-flight-row{padding:8px 11px}.wp-aircraft-icon{width:29px;height:29px}.wp-panel-footer{padding:7px 10px}.wp-flight-panel{top:63px;right:7px;bottom:auto;width:min(310px,calc(100vw - 14px));max-height:47dvh;overflow:auto;border-radius:10px}.wp-flight-panel-head{padding:11px 12px 8px}.wp-flight-panel-head h2{font-size:19px}.wp-aircraft-banner{margin:0 12px;padding:8px 0}.wp-route-block{padding:11px 12px 8px}.wp-route-block b{font-size:18px}.wp-metrics{gap:5px;padding:0 12px}.wp-metrics>div{padding:7px}.wp-metrics b{font-size:12px}.wp-coordinates{padding:9px 12px 5px}.wp-follow{margin:4px 12px 10px}.wp-map-tools{right:10px;bottom:calc(38dvh + 17px)}.wp-map-tools button{width:32px;height:32px}.wp-map-footer{display:none}.maplibregl-ctrl-bottom-right{right:7px;bottom:calc(38dvh + 17px)}.radar-error{top:62px;left:7px;right:7px;max-width:none}.pilot-grid{grid-template-columns:repeat(2,1fr)}.pilot-form{flex-direction:column}.radar-modal{padding:17px}}
 @media(min-width:651px) and (max-width:900px){.wp-traffic-panel{left:68px;width:285px}.wp-topbar{left:68px}.wp-flight-panel{right:12px;width:270px}.wp-map-footer{left:70px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Radar polish */
+.wp-traffic-panel,.wp-flight-panel,.wp-topbar,.wp-rail{animation:radar-arrive .48s cubic-bezier(.2,.75,.25,1) both}
+.wp-flight-panel{animation-delay:.06s}
+.wp-traffic-panel{animation-delay:.02s}
+@keyframes radar-arrive{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.wp-panel-tabs{gap:14px}
+.wp-sort{display:flex;align-items:center;gap:6px;margin-left:auto;color:#718198;font:8px 'IBM Plex Mono',monospace;letter-spacing:.45px}
+.wp-sort select{max-width:94px;padding:4px 5px;border:1px solid #ffffff16;border-radius:5px;background:#131e2b;color:#cbd6e4;font:9px 'DM Sans',sans-serif;outline:none}
+.wp-flight-row{position:relative}
+.wp-flight-row:active{transform:scale(.995)}
+.wp-flight-row:focus-visible,.wp-panel-icon:focus-visible,.wp-top-icon:focus-visible,.wp-map-tools button:focus-visible,.wp-rail button:focus-visible{outline:2px solid #a697ff;outline-offset:2px}
+.wp-flight-list::-webkit-scrollbar{width:5px}
+.wp-flight-list::-webkit-scrollbar-thumb{border-radius:8px;background:#53617888}
+.wp-search:focus-within{border-color:#8d7bff88;background:#172235;box-shadow:0 0 0 3px #8d77ff18}
+.wp-search input{font-size:11px}
+.wp-flight-panel{border-color:#ffffff24}
+.wp-panel-heading h1{font-size:20px}
+.wp-brand-mark{box-shadow:0 0 22px #7763e955}
+.plane-marker{will-change:transform}
+.wp-follow{transition:background .18s,transform .18s,box-shadow .18s}
+.wp-follow:active{transform:scale(.98)}
+.wp-map-tools button{transition:background .16s,color .16s,transform .16s}
+.wp-map-tools button:hover{background:#28364a;color:#fff;transform:translateY(-1px)}
+@media(max-width:900px) and (min-width:651px){.wp-topbar{gap:8px}.wp-brand{min-width:145px}.wp-search{max-width:none}.wp-server select{width:88px}.wp-live{font-size:8px}}
+@media(max-width:650px){.wp-panel-tabs{gap:10px}.wp-sort select{max-width:86px}.wp-flight-panel{box-shadow:0 14px 45px #000b}.wp-traffic-panel{box-shadow:0 14px 45px #000b}.wp-map-tools{bottom:calc(38dvh + 56px)}.maplibregl-ctrl-bottom-right{bottom:calc(38dvh + 56px)}}
+@media(prefers-reduced-motion:reduce){.wp-traffic-panel,.wp-flight-panel,.wp-topbar,.wp-rail{animation:none}}
