@@ -2,7 +2,8 @@ name = "infinite-radar"
 main = "worker/index.js"
 compatibility_date = "2026-12-23"
 
-[assets]\nnot_found_handling = "single-page-application"
+[assets]
+not_found_handling = "single-page-application"
 directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
