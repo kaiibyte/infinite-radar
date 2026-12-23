@@ -270,7 +270,7 @@ function App() {
       </aside>
       <section className="map-area">
         <div className="map-toolbar"><div className="map-title"><span className="live-pill"><i/> {token ? 'LIVE MULTIPLAYER' : 'AWAITING CONNECTION'}</span><span className="map-subtitle">{activeSession?.name || 'World overview'} <b>·</b> Infinite Flight</span></div><div className="map-tools"><button className="tool-button" onClick={() => setShowRoutes(!showRoutes)}><Layers size={16}/><span>Route</span></button><button className="tool-button" onClick={refresh} disabled={!token}><RefreshCw size={15}/><span>Refresh</span></button><button className="tool-button" onClick={() => selected && window.dispatchEvent(new CustomEvent('ir-locate'))}><Crosshair size={16}/><span>Locate</span></button></div></div>
-        <MapContainer center={[22,112]} zoom={3} minZoom={2} maxZoom={12} zoomControl={false} worldCopyJump className="radar-map">
+        <MapContainer center={[22,112]} zoom={3} minZoom={2} maxZoom={12} zoomControl={false} scrollWheelZoom={true} touchZoom={true} doubleClickZoom={true} worldCopyJump className="radar-map">
           <TileLayer attribution={mapStyle === 'dark' ? '&copy; OpenStreetMap contributors &copy; CARTO' : 'Tiles &copy; Esri &mdash; Sources: Esri, HERE, Garmin, FAO, NOAA, USGS, OpenStreetMap contributors'} url={mapStyle === 'dark' ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png' : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'}/>
           <ZoomControl position="bottomright"/>
           <FitMap flight={selected}/>
