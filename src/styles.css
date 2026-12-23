@@ -42,3 +42,14 @@
 @media(max-width:900px) and (min-width:651px){.wp-topbar{gap:8px}.wp-brand{min-width:145px}.wp-search{max-width:none}.wp-server select{width:88px}.wp-live{font-size:8px}}
 @media(max-width:650px){.wp-panel-tabs{gap:10px}.wp-sort select{max-width:86px}.wp-flight-panel{box-shadow:0 14px 45px #000b}.wp-traffic-panel{box-shadow:0 14px 45px #000b}.wp-map-tools{bottom:calc(38dvh + 56px)}.maplibregl-ctrl-bottom-right{bottom:calc(38dvh + 56px)}}
 @media(prefers-reduced-motion:reduce){.wp-traffic-panel,.wp-flight-panel,.wp-topbar,.wp-rail{animation:none}}
+
+.wp-connect{height:32px;padding:0 12px;border:1px solid #8b78f5;border-radius:7px;background:#5748a8;color:#fff;font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 3px 14px #6c58dc30}
+.wp-connect:hover{background:#6a59c5}
+.wp-connect.connected{border-color:#ffffff20;background:#1a2736;color:#c3d0df;box-shadow:none}
+.wp-style-switch{display:flex;gap:4px;padding:3px;border:1px solid #ffffff18;border-radius:7px;background:#0b1420}
+.wp-style-switch button{padding:6px 10px;border:0;border-radius:5px;background:transparent;color:#94a3b7;font-size:10px}
+.wp-style-switch button.active{background:#5546a1;color:#fff}
+.wp-client-row{align-items:stretch;flex-direction:column;gap:8px}
+.wp-client-row .modal-input{width:100%;flex:none}
+.wp-client-row .connect-cta{align-self:flex-start}
+@media(max-width:650px){.wp-topbar{gap:6px}.wp-connect{height:29px;padding:0 8px;font-size:9px}.wp-live{display:none}}
