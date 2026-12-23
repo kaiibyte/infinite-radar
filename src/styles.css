@@ -53,3 +53,21 @@
 .wp-client-row .modal-input{width:100%;flex:none}
 .wp-client-row .connect-cta{align-self:flex-start}
 @media(max-width:650px){.wp-topbar{gap:6px}.wp-connect{height:29px;padding:0 8px;font-size:9px}.wp-live{display:none}}
+
+
+/* Waypoint-style feature navigation and live-data panels */
+.wp-rail button{display:grid;place-items:center}
+.wp-panel-tabs button{height:100%;padding:0 4px;border:0;border-bottom:2px solid transparent;background:transparent;color:#8290a4;font-size:10px}
+.wp-panel-tabs button.active{border-bottom-color:#8d77ff;color:#e8e5ff;font-weight:700}
+.wp-feature-row{display:flex;width:100%;align-items:center;gap:10px;padding:12px 13px;border:0;border-bottom:1px solid #ffffff0d;background:transparent;color:#dbe4ef;text-align:left}
+.wp-feature-button{cursor:pointer}
+.wp-feature-button:hover,.wp-feature-row:hover{background:#172235}
+.wp-feature-icon{width:33px;height:33px;display:grid;place-items:center;flex:none;border-radius:8px;background:#202c3b;color:#a995ff}
+.wp-feature-row>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.wp-feature-row b{font-size:11px}
+.wp-feature-row small{color:#8392a5;font-size:9px}
+.wp-feature-row em{color:#9f91e9;font:9px 'IBM Plex Mono',monospace;font-style:normal;white-space:nowrap}
+.wp-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.wp-stat-grid>div{display:flex;min-width:0;flex-direction:column;gap:7px;padding:12px;border:1px solid #ffffff12;border-radius:7px;background:#111b29}
+.wp-stat-grid small{color:#7d8da1;font:8px 'IBM Plex Mono',monospace}
+.wp-stat-grid b{overflow-wrap:anywhere;color:#e2e9f2;font-size:14px}
