@@ -99,3 +99,31 @@
 .privacy-note{display:block;color:#74899c;font-size:9px;line-height:1.6}
 .toast{position:fixed;z-index:1300;left:50%;bottom:42px;transform:translateX(-50%);padding:10px 15px;border:1px solid #45667b;border-radius:10px;background:#142b3b;color:#d8f2ff;font-size:11px;box-shadow:0 8px 35px #0008;cursor:pointer}
 @media(max-width:700px){.connect-button{padding:8px}.connect-button span{display:none}.settings-modal{padding:18px;border-radius:15px}.toast{bottom:35px;width:max-content;max-width:90vw}}
+
+
+/* Infinite Radar: sharper typography and map-only touch navigation */
+html,body,#root{width:100%;height:100%;margin:0;overflow:hidden}
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
+body{overscroll-behavior:none}
+.app-shell{height:100dvh;min-height:0;overflow:hidden}
+.topbar,.sidebar,.details-panel,.statusbar{isolation:isolate}
+.map-area,.radar-map,.leaflet-container{touch-action:none;overscroll-behavior:contain}
+.leaflet-container{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif}
+.leaflet-tile{image-rendering:auto}
+.top-search input,.session-select select,.flight-main small,.empty-list,.empty-details,.telemetry span,.api-notice p,.settings-modal>p,.setup-steps{font-size:12px}
+.eyebrow,.list-title,.detail-section-title,.telemetry span,.statusbar,.sidebar-foot,.coordinates{letter-spacing:.55px}
+.eyebrow{font-size:10px}
+.list-title,.detail-section-title{font-size:10px}
+.flight-main small,.route-label,.airport small,.pilot-name,.coordinates,.last-update{font-size:11px}
+.telemetry span{font-size:10px}
+.telemetry strong{font-size:15px}
+.map-subtitle{font-size:12px}
+.tool-button{font-size:11px}
+.leaflet-control-attribution{font-size:9px!important}
+.leaflet-popup-content{font-size:12px}
+@media(max-width:700px){
+  .app-shell{min-height:0;height:100dvh}
+  .map-area,.radar-map,.leaflet-container{touch-action:none}
+  .flight-main small,.empty-list,.empty-details,.telemetry span{font-size:11px}
+  .telemetry strong{font-size:13px}
+}
