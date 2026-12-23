@@ -5,7 +5,7 @@ import { Activity, Plane, Search, Radio, Layers, Menu, X, Crosshair, ChevronRigh
 
 const API = 'https://api.infiniteflight.com/public/v3';
 const AUTH = 'https://api.infiniteflight.com/auth/v2';
-const POLL_MS = 20000;
+const POLL_MS = 30000;
 const SERVER_TYPES = [{ value: 'all', label: 'All sessions' }, { value: 'expert', label: 'Expert server' }, { value: 'casual', label: 'Casual server' }, { value: 'training', label: 'Training server' }];
 const COLORS = ['#77d7ff', '#b5a2ff', '#f4bd72', '#79dfb7', '#ff91a5', '#a9c4ff'];
 
@@ -69,6 +69,7 @@ function App() {
   const [pilotStats, setPilotStats] = useState(null);
   const [pilotGrade, setPilotGrade] = useState(null);
   const [pilotFlights, setPilotFlights] = useState([]);
+  const [pilotFlightsLoaded, setPilotFlightsLoaded] = useState(false);
   const [pilotLoading, setPilotLoading] = useState(false);
   const [pilotError, setPilotError] = useState('');
   const [sessions, setSessions] = useState([]);
@@ -250,6 +251,16 @@ function App() {
     setShowSettings(false);
     setNotice('Client ID saved on this device.');
   };
+  const loadPilotFlights = async () => {
+    if (!pilotStats?.userId) return;
+    setPilotLoading(true); setPilotError('');
+    try {
+      const logbook = await apiFetch('/users/' + encodeURIComponent(pilotStats.userId) + '/flights?page=1');
+      setPilotFlights(Array.isArray(logbook?.data) ? logbook.data : Array.isArray(logbook) ? logbook : []);
+      setPilotFlightsLoaded(true);
+    } catch (e) { setPilotError(e.message || 'Could not load flight logbook.'); }
+    finally { setPilotLoading(false); }
+  };
   const refresh = () => { setLoading(true); setRefreshKey(v => v + 1); window.setTimeout(() => setLoading(false), 900); };
   const lookupPilot = async () => {
     if (!token) { setPilotError('Connect your Infinite Flight account first.'); return; }
@@ -264,12 +275,10 @@ function App() {
       const profile = Array.isArray(found) ? found[0] : null;
       if (!profile?.userId) throw new Error('No pilot profile found. Check the username or pilot hash and make sure the forum account is linked if using a username.');
       setPilotStats(profile);
-      const [grade, logbook] = await Promise.all([
-        apiFetch('/users/' + encodeURIComponent(profile.userId)),
-        apiFetch('/users/' + encodeURIComponent(profile.userId) + '/flights?page=1')
-      ]);
+      const grade = await apiFetch('/users/' + encodeURIComponent(profile.userId));
       setPilotGrade(grade || null);
-      setPilotFlights(Array.isArray(logbook?.data) ? logbook.data : Array.isArray(logbook) ? logbook : []);
+      setPilotFlights([]);
+      setPilotFlightsLoaded(false);
     } catch (e) { setPilotError(e.message || 'Could not load pilot statistics.'); }
     finally { setPilotLoading(false); }
   };
@@ -341,7 +350,7 @@ function App() {
           <div><span>ATC RANK</span><strong>{pilotStats.atcRank == null ? '—' : pilotStats.atcRank}</strong></div>
         </div>
         <div className="pilot-log-title">RECENT FLIGHTS <span>PAGE 1</span></div>
-        {pilotFlights.length ? <div className="pilot-flight-log">{pilotFlights.slice(0,8).map((flight,i)=><div key={flight.id || i}><strong>{flight.callsign || 'Flight'}</strong><span>{flight.server || 'Multiplayer'}</span><b>{Number(flight.totalTime || 0).toFixed(0)} min</b></div>)}</div> : <div className="pilot-empty">No flight log entries were returned.</div>}
+        {pilotFlights.length ? <div className="pilot-flight-log">{pilotFlights.slice(0,8).map((flight,i)=><div key={flight.id || i}><strong>{flight.callsign || 'Flight'}</strong><span>{flight.server || 'Multiplayer'}</span><b>{Number(flight.totalTime || 0).toFixed(0)} min</b></div>)}</div> : pilotFlightsLoaded ? <div className="pilot-empty">No flight log entries were returned.</div> : <button className="pilot-log-button" onClick={loadPilotFlights} disabled={pilotLoading}>{pilotLoading ? 'Loading logbook…' : 'Load recent flights'}</button>}
       </>}
       <small className="privacy-note">Profile lookup uses the official Infinite Flight Public API v3. Stats and flight records are displayed in this session only; Infinite Radar does not save them.</small>
     </section></div>}
