@@ -25,7 +25,7 @@ function RadarLogo(){return <svg className="ir-logo-svg" viewBox="0 0 40 40" ari
 function App(){
  const [activeTool,setActiveTool]=useState('traffic'),[panelOpen,setPanelOpen]=useState(true),[introVisible,setIntroVisible]=useState(false);
  const [token,setToken]=useState(''),[sessions,setSessions]=useState([]),[sessionId,setSessionId]=useState(''),[flights,setFlights]=useState([]),[selectedId,setSelectedId]=useState('');
- const [route,setRoute]=useState([]),[query,setQuery]=useState(''),[server,setServer]=useState('casual'),[mapStyle,setMapStyle]=useState('light'),[mapFallback,setMapFallback]=useState(false),[showRoutes,setShowRoutes]=useState(true);
+ const [route,setRoute]=useState([]),[query,setQuery]=useState(''),[searchOpen,setSearchOpen]=useState(false),[server,setServer]=useState('casual'),[mapStyle,setMapStyle]=useState('light'),[mapFallback,setMapFallback]=useState(false),[showRoutes,setShowRoutes]=useState(true);
  const [atcStations,setAtcStations]=useState([]),[atcLoading,setAtcLoading]=useState(false);
  const [airports,setAirports]=useState([]),[selectedAirport,setSelectedAirport]=useState(null),[airportsLoading,setAirportsLoading]=useState(false);
  const [groundData,setGroundData]=useState({type:'FeatureCollection',features:[]}),[groundLoading,setGroundLoading]=useState(false),[groundError,setGroundError]=useState('');
@@ -47,6 +47,8 @@ function App(){
  useEffect(()=>{if(!token||!sessionId)return;loadFlights(sessionId);const timer=window.setInterval(()=>{if(document.visibilityState==='visible')loadFlights(sessionId);},POLL_MS);return()=>window.clearInterval(timer);},[token,sessionId,loadFlights]);
  useEffect(()=>{setRoute([]);if(!token||!sessionId||!selected?.id)return;let cancelled=false;apiFetch('/sessions/'+encodeURIComponent(sessionId)+'/flights/'+encodeURIComponent(selected.id)+'/route').then(data=>{if(!cancelled&&Array.isArray(data))setRoute(data.filter(p=>Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).map(p=>[Number(p.latitude),Number(p.longitude)]));}).catch(()=>{if(!cancelled)setRoute([]);});return()=>{cancelled=true;};},[token,sessionId,selected?.id,apiFetch]);
  const visibleFlights=useMemo(()=>flights.filter(f=>(f.callsign+' '+f.pilot+' '+f.aircraft+' '+f.from+' '+f.to).toLowerCase().includes(query.toLowerCase())),[flights,query]);
+ const airportMatches=useMemo(()=>{const q=query.trim().toLowerCase();if(!q)return[];return airports.filter(a=>[a.ident,a.icao,a.iata,a.name,a.municipality,a.country].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,8);},[airports,query]);
+ const chooseAirport=a=>{setSelectedAirport(a);setSelectedId('');setSearchOpen(false);setQuery('');setPanelOpen(false);mapRef.current?.getMap?.().flyTo({center:[a.lng,a.lat],zoom:10,duration:1100});};
  const activeSession=sessions.find(s=>s.id===sessionId);
  const fleetSummary=useMemo(()=>{const m=new Map();flights.forEach(f=>m.set(f.aircraft,(m.get(f.aircraft)||0)+1));return[...m.entries()].sort((a,b)=>b[1]-a[1]);},[flights]);
  const airportSummary=useMemo(()=>{const m=new Map();flights.forEach(f=>[f.from,f.to].filter(v=>v&&v!=='----').forEach(v=>m.set(v,(m.get(v)||0)+1)));return[...m.entries()].sort((a,b)=>b[1]-a[1]);},[flights]);
@@ -68,7 +70,7 @@ function App(){
   </MapGL>
   <header className="ir-topbar">
    <a className="ir-brand" href="/" aria-label="Infinite Radar home"><span className="ir-brand-icon"><RadarLogo/></span><span><b>INFINITE RADAR</b><small>LIVE FLIGHT INTELLIGENCE</small></span></a>
-   <div className="ir-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search callsign, pilot, aircraft or airport…"/><kbd>/</kbd></div>
+   <div className="ir-search-wrap"><div className="ir-search"><Search size={17}/><input value={query} onFocus={()=>setSearchOpen(true)} onChange={e=>{setQuery(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==="Enter"&&airportMatches[0]){e.preventDefault();chooseAirport(airportMatches[0]);}if(e.key==="Escape")setSearchOpen(false);}} placeholder="Search flights or airports…"/><kbd>/</kbd></div>{searchOpen&&query.trim()&&<div className="ir-search-results">{airportMatches.length?airportMatches.map(a=><button type="button" key={a.ident} onMouseDown={e=>e.preventDefault()} onClick={()=>chooseAirport(a)}><span className="ir-search-code">{a.iata||a.icao||a.ident}</span><span className="ir-search-airport"><b>{a.name}</b><small>{[a.municipality,a.country].filter(Boolean).join(", ")} · {a.icao||a.ident}</small></span><MapPin size={15}/></button>):<div className="ir-search-empty">{airportsLoading?"Loading airport database…":"No matching airports found"}</div>}</div>}</div>
    <label className="ir-server"><span className="ir-server-label">SERVER</span><GlobeIcon/><select value={server} onChange={e=>{const next=e.target.value;setServer(next);const choices=matchingSessions(sessions,next);setSessionId(choices[0]?.id||'');setSelectedId('');setFlights([]);}}>{SERVER_TYPES.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select><ChevronDown size={13}/></label>
    <div className={'ir-live '+(token?'online':'')}><i/>{token?'CONNECTED':'CONNECTING'}</div>
   </header>
