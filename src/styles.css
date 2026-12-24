@@ -651,3 +651,22 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
  .ir-search input{font-size:9px}
  .ir-search kbd{display:none}
 }
+
+/* Clearer aircraft symbols against satellite and street maps. */
+.ir-plane{
+ background:rgba(250,248,238,.96)!important;
+ border:1.5px solid rgba(255,255,255,.98)!important;
+ color:var(--flight-color)!important;
+ box-shadow:0 3px 12px rgba(14,30,20,.38),0 0 0 1px rgba(46,75,54,.18)!important;
+}
+.ir-plane.active{
+ background:#fff9e9!important;
+ color:#26744c!important;
+ border-color:#f4d99d!important;
+ box-shadow:0 0 0 5px rgba(235,208,146,.46),0 4px 16px rgba(14,30,20,.4)!important;
+}
+.ir-aircraft-dot{position:relative}
+.ir-airline-mark{box-shadow:0 2px 8px rgba(14,30,20,.32)!important}
+.ir-details::-webkit-scrollbar,.ir-traffic .ir-list::-webkit-scrollbar{width:6px}
+.ir-details::-webkit-scrollbar-thumb,.ir-traffic .ir-list::-webkit-scrollbar-thumb{background:#b7c5b4;border-radius:8px}
+.ir-details::-webkit-scrollbar-track,.ir-traffic .ir-list::-webkit-scrollbar-track{background:transparent}
