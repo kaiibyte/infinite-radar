@@ -512,3 +512,13 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
 .ir-picker-again{height:36px;margin-top:12px;background:#1b303b;border-color:#b6a47755;color:#e6dcc3}
 .ir-picker-source{margin-top:13px;color:#73818c;font-size:8px;line-height:1.55}
 @media(max-width:650px){.ir-picker{padding:12px}.ir-picker-intro>b{font-size:23px}.ir-picked-photo{height:130px}}
+
+.ir-official-aircraft-photo{width:100%;height:132px;object-fit:cover;object-position:center;border-radius:9px;margin-bottom:10px;background:#101b25}
+.ir-aircraft-type:has(.ir-official-aircraft-photo){display:block;align-items:stretch}
+.ir-filed-plan{margin-top:15px;padding:12px;border:1px solid #7de0c033;border-radius:9px;background:#0c1d20}
+.ir-filed-plan>div{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#a8cfc3;font:700 9px 'DM Mono',monospace;letter-spacing:.5px}
+.ir-filed-plan>div b{color:#7de0c0}
+.ir-filed-plan ol{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.ir-filed-plan li{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #7de0c02b;border-radius:6px;background:#10282a;color:#d8eee7;font:10px 'DM Mono',monospace}
+.ir-filed-plan li small{color:#8bb8a9;font-size:8px}
+.ir-filed-plan-empty{margin-top:14px;padding:10px;border:1px solid #ffffff12;border-radius:8px;color:#84939c;font-size:10px;line-height:1.5}
