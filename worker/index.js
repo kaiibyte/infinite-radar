@@ -162,7 +162,7 @@ export default {
       try {
         const aircraftName = (url.searchParams.get("aircraft") || "").trim();
         const cache = caches.default;
-        const cacheKey = new Request(new URL("/__fleet_images_v3" + url.search, url.origin));
+        const cacheKey = new Request(new URL("/__fleet_images_v3" + url.search, url.origin)); // v3: invalidate stale pre-matcher image results
         const cached = await cache.match(cacheKey);
         if (cached) return cached;
         const pageSources = aircraftName
