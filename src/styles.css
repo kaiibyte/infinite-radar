@@ -1264,3 +1264,170 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
 .ir-flight-marker.active .ir-airline-badge{box-shadow:0 0 0 2px #8bd5ff,0 0 15px #8bd5ffb0}
 .ir-flight-marker.active .ir-aircraft-symbol{color:#b8eaff;filter:drop-shadow(0 0 6px #8bd5ff)}
 @media(max-width:650px){.ir-airline-badge{width:23px;height:23px;border-radius:7px}.ir-aircraft-symbol{width:22px;height:22px}.ir-aircraft-symbol svg{width:21px;height:21px}}
+
+
+/* Responsive dark cockpit polish — consistent surfaces and safe-area layouts */
+.ir-app{
+ color-scheme:dark;
+ min-height:100vh;
+ min-height:100dvh;
+ overflow:hidden;
+ background:#07111c!important;
+ color:#e8f0f7!important;
+}
+.ir-map{position:absolute!important;inset:0!important}
+.ir-topbar,.ir-rail,.ir-traffic,.ir-details,.ir-map-actions,.ir-layer-pop,
+.ir-search-results,.ir-reopen,.ir-panel-toolbar,.ir-flight-meta,.ir-aircraft-type,
+.ir-route,.ir-coordinates,.ir-filed-plan,.ir-airline-details,.ir-airport-ground-status,
+.ir-airport-photo,.ir-airport-location,.ir-airport-note,.ir-stats>div,.ir-metrics>div,
+.ir-flight-row,.ir-feature,.ir-feed-status,.ir-panel-foot{
+ color:#e8f0f7;
+}
+.ir-topbar,.ir-rail,.ir-traffic,.ir-details,.ir-map-actions,.ir-layer-pop,
+.ir-search-results,.ir-reopen,.ir-panel-toolbar,.ir-flight-meta,.ir-aircraft-type,
+.ir-route,.ir-coordinates,.ir-filed-plan,.ir-airline-details,.ir-airport-ground-status,
+.ir-airport-photo,.ir-airport-location,.ir-airport-note{
+ background-color:#0b1724!important;
+ border-color:rgba(174,204,226,.15)!important;
+}
+.ir-traffic,.ir-details{min-height:0;display:flex;flex-direction:column}
+.ir-list{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ir-panel-head,.ir-panel-toolbar,.ir-feed-status,.ir-panel-foot{flex-shrink:0}
+.ir-flight-row{min-width:0}
+.ir-flight-main{min-width:0}
+.ir-flight-main small,.ir-flight-main>b,.ir-flight-main>span{overflow:hidden;text-overflow:ellipsis}
+.ir-details{overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+.ir-details-top{flex-shrink:0}
+.ir-details img{max-width:100%;height:auto}
+.ir-topbar input,.ir-topbar select,.ir-search input,.ir-server select{
+ color:#e8f0f7!important;background:transparent!important;min-width:0
+}
+.ir-topbar input::placeholder{color:#8295a8!important}
+.ir-topbar button,.ir-rail button,.ir-map-actions button,.ir-layer-pop button,
+.ir-icon-btn,.ir-refresh,.ir-tabs button,.ir-follow,.ir-reopen{
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+.ir-rail button:focus-visible,.ir-map-actions button:focus-visible,
+.ir-flight-row:focus-visible,.ir-topbar button:focus-visible,
+.ir-search input:focus-visible,.ir-follow:focus-visible{
+ outline:2px solid #82d5ff!important;outline-offset:2px
+}
+.ir-airline-badge{background:#f8fafc!important;border-color:#fff!important}
+.ir-airline-badge>span{color:#142638!important}
+.ir-flight-marker{touch-action:manipulation}
+.ir-error{max-width:min(560px,calc(100vw - 24px));overflow-wrap:anywhere;z-index:50}
+.ir-toast{max-width:min(420px,calc(100vw - 24px));overflow-wrap:anywhere;z-index:50}
+@supports not (height:100dvh){
+ .ir-app{min-height:100vh}
+}
+
+/* Tablet: keep both panels inside the viewport without squeezing the map */
+@media (min-width:651px) and (max-width:900px){
+ .ir-topbar{left:10px!important;right:10px!important;top:10px!important;height:62px!important;
+  grid-template-columns:170px minmax(100px,1fr) minmax(120px,155px)!important;gap:9px!important;padding:0 12px!important}
+ .ir-brand{min-width:0!important}
+ .ir-brand b{font-size:10px!important;letter-spacing:1.2px!important}
+ .ir-brand small{font-size:6px!important;letter-spacing:1px!important}
+ .ir-brand-icon{width:39px!important;height:39px!important}
+ .ir-server{min-width:0!important;padding:0 8px!important}
+ .ir-live{display:none!important}
+ .ir-rail{top:84px!important;left:10px!important;bottom:10px!important;width:52px!important}
+ .ir-traffic{top:84px!important;left:72px!important;bottom:10px!important;width:clamp(285px,39vw,350px)!important}
+ .ir-details{top:auto!important;right:10px!important;bottom:10px!important;left:auto!important;
+  width:clamp(250px,34vw,300px)!important;max-height:58dvh!important}
+ .ir-map-actions{top:84px!important;right:10px!important}
+ .ir-attribution{left:74px!important;bottom:5px!important}
+}
+
+/* Phones and narrow Android/iOS windows */
+@media(max-width:650px){
+ .ir-app{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+ .ir-topbar{
+  top:max(7px,env(safe-area-inset-top))!important;left:7px!important;right:7px!important;
+  height:54px!important;min-width:0!important;
+  grid-template-columns:auto minmax(0,1fr) auto!important;gap:7px!important;padding:0 9px!important;
+  border-radius:15px!important
+ }
+ .ir-brand{min-width:0!important;gap:7px!important;white-space:nowrap}
+ .ir-brand-icon{width:32px!important;height:32px!important;flex:0 0 32px}
+ .ir-brand b{font-size:9px!important;letter-spacing:.8px!important}
+ .ir-brand small{display:none!important}
+ .ir-search-wrap{min-width:0!important;width:100%!important}
+ .ir-search{width:100%!important;min-width:0!important;height:36px!important;padding:0 8px!important}
+ .ir-search input{width:100%!important;min-width:0!important;font-size:11px!important}
+ .ir-search kbd{display:none!important}
+ .ir-server{height:36px!important;min-width:0!important;padding:0 7px!important;gap:4px!important}
+ .ir-server-label,.ir-live{display:none!important}
+ .ir-server select{max-width:76px!important;font-size:10px!important}
+ .ir-rail{
+  top:calc(max(7px,env(safe-area-inset-top)) + 62px)!important;
+  left:7px!important;bottom:auto!important;width:42px!important;max-height:calc(100dvh - 130px)!important;
+  padding:7px 4px!important;gap:3px!important;border-radius:13px!important
+ }
+ .ir-rail-label{font-size:6px!important;letter-spacing:1px!important}
+ .ir-rail button{width:32px!important;height:34px!important;margin:2px 0!important;border-radius:9px!important}
+ .ir-traffic{
+  top:auto!important;left:7px!important;right:7px!important;bottom:max(7px,env(safe-area-inset-bottom))!important;
+  width:auto!important;height:39dvh!important;max-height:39dvh!important;min-height:190px!important;
+  border-radius:17px!important
+ }
+ .ir-panel-head{padding:11px 13px 8px!important}
+ .ir-panel-head h1{font-size:20px!important}
+ .ir-panel-head p{font-size:9px!important;line-height:1.4!important;max-width:34ch}
+ .ir-eyebrow{font-size:7px!important;letter-spacing:1.4px!important}
+ .ir-panel-toolbar{margin:8px 9px 6px!important;padding:4px!important;height:39px!important}
+ .ir-tabs{min-width:0!important;gap:2px!important}
+ .ir-tabs button{padding:7px 9px!important;font-size:9px!important}
+ .ir-refresh{width:32px!important;height:30px!important;padding:0!important;justify-content:center!important;font-size:0!important;gap:0!important}
+ .ir-feed-status{margin:0 12px 4px!important;padding:6px 0!important;font-size:7px!important}
+ .ir-list{padding:3px 7px 9px!important;max-height:none!important;flex:1 1 auto!important}
+ .ir-flight-row{grid-template-columns:31px minmax(0,1fr) auto 8px!important;gap:7px!important;
+  min-height:51px!important;padding:7px!important;margin:2px 0!important;border-radius:10px!important}
+ .ir-aircraft-dot{width:30px!important;height:30px!important;border-radius:9px!important}
+ .ir-flight-main>b{font-size:11px!important}
+ .ir-flight-main small,.ir-flight-main>span{font-size:8px!important}
+ .ir-flight-alt b{font-size:10px!important}
+ .ir-panel-foot{padding:8px 12px!important;font-size:7px!important}
+ .ir-details{
+  top:auto!important;left:56px!important;right:7px!important;
+  bottom:calc(39dvh + max(14px,env(safe-area-inset-bottom)))!important;
+  width:auto!important;max-height:40dvh!important;min-height:0!important;
+  padding:11px!important;border-radius:15px!important
+ }
+ .ir-details-top h2{font-size:21px!important}
+ .ir-details-top p{font-size:9px!important}
+ .ir-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ .ir-metrics>div{min-width:0!important;padding:8px!important}
+ .ir-metrics b{font-size:10px!important}
+ .ir-aircraft-showcase{max-height:150px!important}
+ .ir-official-aircraft-photo{max-height:95px!important;object-fit:cover!important}
+ .ir-map-actions{top:calc(max(7px,env(safe-area-inset-top)) + 62px)!important;right:7px!important;gap:5px!important}
+ .ir-map-actions button{width:34px!important;height:34px!important}
+ .ir-layer-pop{top:calc(max(7px,env(safe-area-inset-top)) + 105px)!important;right:7px!important;max-width:calc(100vw - 64px)!important}
+ .ir-reopen{top:calc(max(7px,env(safe-area-inset-top)) + 62px)!important;left:56px!important;height:34px!important}
+ .ir-attribution{left:56px!important;bottom:calc(39dvh + 2px)!important;font-size:6px!important}
+ .ir-error{left:50%!important;transform:translateX(-50%);bottom:calc(39dvh + 10px)!important}
+ .ir-toast{left:50%!important;transform:translateX(-50%);bottom:calc(39dvh + 50px)!important}
+ .ir-search-results{left:0!important;right:0!important;max-width:calc(100vw - 18px)!important}
+}
+@media(max-width:420px){
+ .ir-brand b{font-size:8px!important;letter-spacing:.3px!important}
+ .ir-brand-icon{width:29px!important;height:29px!important;flex-basis:29px!important}
+ .ir-server select{max-width:64px!important}
+ .ir-search{padding:0 6px!important}
+ .ir-search input{font-size:10px!important}
+ .ir-traffic{height:41dvh!important;max-height:41dvh!important}
+ .ir-details{left:7px!important;bottom:calc(41dvh + max(12px,env(safe-area-inset-bottom)))!important;max-height:35dvh!important}
+ .ir-attribution{bottom:calc(41dvh + 2px)!important}
+ .ir-error{bottom:calc(41dvh + 10px)!important}
+ .ir-toast{bottom:calc(41dvh + 48px)!important}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+ .ir-topbar{height:46px!important;top:5px!important}
+ .ir-brand-icon{width:28px!important;height:28px!important;flex-basis:28px!important}
+ .ir-rail{top:58px!important;bottom:6px!important;max-height:none!important}
+ .ir-traffic{top:58px!important;bottom:6px!important;left:56px!important;width:270px!important;height:auto!important;max-height:none!important;min-height:0!important}
+ .ir-details{top:58px!important;bottom:6px!important;right:6px!important;left:auto!important;width:260px!important;max-height:none!important}
+ .ir-map-actions{top:58px!important;right:6px!important}
+ .ir-attribution{display:none!important}
+}
