@@ -46,13 +46,6 @@ function App(){
  const selectedLiveryKey=assetText(selectedLivery?.liveryName);
  const selectedPhoto=selectedLivery&&selectedLiveryKey?officialImages.find(x=>{const alt=assetText(x.alt);return alt.includes('livery')&&alt.includes(selectedLiveryKey)&&(!selectedAircraftKey||alt.includes(selectedAircraftKey));}):null;
  const aircraftPhoto=officialImages.find(x=>x.source==='fleet'&&assetText(x.alt).includes(selectedAircraftKey));
- const markerItems=useMemo(()=>{
-  if(mapZoom>=5.2)return visibleFlights.map(f=>({flight:f,key:f.id}));
-  const cell=Math.max(.35,30/Math.pow(2,mapZoom));
-  const groups=new Map();
-  for(const f of visibleFlights){const key=Math.floor(f.lat/cell)+':'+Math.floor(f.lng/cell);const group=groups.get(key)||{items:[],lat:0,lng:0};group.items.push(f);group.lat+=f.lat;group.lng+=f.lng;groups.set(key,group);}
-  return [...groups.entries()].map(([key,g])=>g.items.length===1?({flight:g.items[0],key:g.items[0].id}):({cluster:true,key,count:g.items.length,lat:g.lat/g.items.length,lng:g.lng/g.items.length}));
- },[visibleFlights,mapZoom]);
  useEffect(()=>{let live=true;setAirportPhoto('');if(!selectedAirport?.name)return;setAirportPhotoLoading(true);const terms=[selectedAirport.name,selectedAirport.icao,selectedAirport.iata].filter(Boolean).join(' airport ');const url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('filetype:bitmap '+terms)+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=1100&format=json&origin=*';fetch(url).then(r=>{if(!r.ok)throw new Error('Photo search unavailable');return r.json();}).then(data=>{if(!live)return;const pages=Object.values(data.query?.pages||{});const chosen=pages.find(p=>/airport|terminal|aerial|runway/i.test(p.title||''))||pages[0];setAirportPhoto(chosen?.imageinfo?.[0]?.thumburl||chosen?.imageinfo?.[0]?.url||'');}).catch(()=>{if(live)setAirportPhoto('');}).finally(()=>{if(live)setAirportPhotoLoading(false);});return()=>{live=false;};},[selectedAirport?.icao,selectedAirport?.iata,selectedAirport?.name]);
  const apiFetch=useCallback(async(path,init={})=>{const response=await fetch('/api'+path,{...init,headers:{accept:'application/json',...(init.headers||{})}});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error('Live flight data is temporarily unavailable. Please try again shortly.');return parseResult(payload);},[]);
  const connect=useCallback(async()=>{setLoading(true);try{const response=await fetch('/api/health',{cache:'no-store'});const status=await response.json().catch(()=>({}));if(!response.ok||!status.connected)throw new Error('offline');setToken('server');setError('');}catch(e){setToken('');setError('Live flight data is temporarily unavailable. Please try again shortly.');}finally{setLoading(false);}},[]);
@@ -68,6 +61,13 @@ function App(){
  useEffect(()=>{if(!token||!sessionId)return;loadFlights(sessionId);const timer=window.setInterval(()=>{if(document.visibilityState==='visible')loadFlights(sessionId);},POLL_MS);return()=>window.clearInterval(timer);},[token,sessionId,loadFlights]);
  useEffect(()=>{setRoute([]);setFlightPlanRoute([]);setFlightPlanItems([]);if(!token||!sessionId||!selected?.id)return;let cancelled=false;const base='/sessions/'+encodeURIComponent(sessionId)+'/flights/'+encodeURIComponent(selected.id);Promise.all([apiFetch(base+'/route').catch(()=>[]),apiFetch(base+'/flightplan').catch(()=>null)]).then(([track,plan])=>{if(cancelled)return;if(Array.isArray(track))setRoute(track.filter(p=>Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).map(p=>[Number(p.latitude),Number(p.longitude)]));const flatten=items=>(Array.isArray(items)?items:[]).flatMap(item=>Array.isArray(item.children)&&item.children.length?flatten(item.children):[item]);const items=flatten(plan?.flightPlanItems||[]).filter(item=>Number.isFinite(Number(item.location?.latitude))&&Number.isFinite(Number(item.location?.longitude))&&(Number(item.location.latitude)!==0||Number(item.location.longitude)!==0));setFlightPlanItems(items);setFlightPlanRoute(items.map(item=>[Number(item.location.latitude),Number(item.location.longitude)]));});return()=>{cancelled=true;};},[token,sessionId,selected?.id,apiFetch]);
  const visibleFlights=useMemo(()=>flights.filter(f=>(f.callsign+' '+f.pilot+' '+f.aircraft+' '+f.from+' '+f.to).toLowerCase().includes(query.toLowerCase())),[flights,query]);
+ const markerItems=useMemo(()=>{
+  if(mapZoom>=5.2)return visibleFlights.map(f=>({flight:f,key:f.id}));
+  const cell=Math.max(.35,30/Math.pow(2,mapZoom));
+  const groups=new Map();
+  for(const f of visibleFlights){const key=Math.floor(f.lat/cell)+':'+Math.floor(f.lng/cell);const group=groups.get(key)||{items:[],lat:0,lng:0};group.items.push(f);group.lat+=f.lat;group.lng+=f.lng;groups.set(key,group);}
+  return [...groups.entries()].map(([key,g])=>g.items.length===1?({flight:g.items[0],key:g.items[0].id}):({cluster:true,key,count:g.items.length,lat:g.lat/g.items.length,lng:g.lng/g.items.length}));
+ },[visibleFlights,mapZoom]);
  const airportMatches=useMemo(()=>{const q=query.trim().toLowerCase();if(!q)return[];return airports.filter(a=>[a.ident,a.icao,a.iata,a.name,a.municipality,a.country].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,8);},[airports,query]);
  const chooseAirport=a=>{setSelectedAirport(a);setSelectedId('');setSearchOpen(false);setQuery('');setPanelOpen(false);mapRef.current?.getMap?.().flyTo({center:[a.lng,a.lat],zoom:10,duration:1100});};
  const activeSession=sessions.find(s=>s.id===sessionId);
