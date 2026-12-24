@@ -77,7 +77,14 @@ function App(){
  const fleetSummary=useMemo(()=>{const m=new Map();flights.forEach(f=>{const name=aircraftNameFor(f);m.set(name,(m.get(name)||0)+1);});return[...m.entries()].sort((a,b)=>b[1]-a[1]);},[flights,officialAircraft]);
  const airportSummary=useMemo(()=>{const m=new Map();flights.forEach(f=>[f.from,f.to].filter(v=>v&&v!=='----').forEach(v=>m.set(v,(m.get(v)||0)+1)));return[...m.entries()].sort((a,b)=>b[1]-a[1]);},[flights]);
  const loadAtc=useCallback(async()=>{if(!token||!sessionId)return;setAtcLoading(true);try{const data=await apiFetch('/sessions/'+encodeURIComponent(sessionId)+'/atc');setAtcStations(Array.isArray(data)?data:[]);}catch(e){setError('ATC information is temporarily unavailable. Please try again shortly.');}finally{setAtcLoading(false);}},[token,sessionId,apiFetch]);
- useEffect(()=>{if(activeTool==='atc')loadAtc();},[activeTool,loadAtc]);
+ useEffect(()=>{
+  if(activeTool!=='atc'||!token||!sessionId)return;
+  loadAtc();
+  const timer=window.setInterval(()=>{
+   if(document.visibilityState==='visible'&&Date.now()-lastActivityRef.current<15*60*1000)loadAtc();
+  },15000);
+  return()=>window.clearInterval(timer);
+ },[activeTool,token,sessionId,loadAtc]);
  const refresh=()=>{loadSessions();loadFlights();};
  const chooseTool=id=>{setActiveTool(id);setPanelOpen(true);if(id==='traffic')setQuery('');};
  const follow=()=>{if(selected&&mapRef.current?.getMap?.())mapRef.current.getMap().flyTo({center:[selected.lng,selected.lat],zoom:Math.max(mapRef.current.getZoom(),6),duration:900});};
