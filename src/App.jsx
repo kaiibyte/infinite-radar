@@ -74,7 +74,7 @@ function App(){
  const airportMatches=useMemo(()=>{const q=query.trim().toLowerCase();if(!q)return[];return airports.filter(a=>[a.ident,a.icao,a.iata,a.name,a.municipality,a.country].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,8);},[airports,query]);
  const chooseAirport=a=>{setSelectedAirport(a);setSelectedId('');setSearchOpen(false);setQuery('');setPanelOpen(false);mapRef.current?.getMap?.().flyTo({center:[a.lng,a.lat],zoom:10,duration:1100});};
  const activeSession=sessions.find(s=>s.id===sessionId);
- const fleetSummary=useMemo(()=>{const m=new Map();flights.forEach(f=>{const name=aircraftNameFor(f);m.set(name,(m.get(name)||0)+1);});return[...m.entries()].sort((a,b)=>b[1]-a[1]);},[flights,officialAircraft]);
+ const fleetSummary=useMemo(()=>{const m=new Map();flights.forEach(f=>{const name=aircraftNameFor(f);m.set(name,(m.get(name)||0)+1);});return[...m.entries()].sort((a,b)=>b[1]-a[1]);},[flights,officialAircraft,officialLiveries]);
  const airportSummary=useMemo(()=>{const m=new Map();flights.forEach(f=>[f.from,f.to].filter(v=>v&&v!=='----').forEach(v=>m.set(v,(m.get(v)||0)+1)));return[...m.entries()].sort((a,b)=>b[1]-a[1]);},[flights]);
  const loadAtc=useCallback(async()=>{if(!token||!sessionId)return;setAtcLoading(true);try{const data=await apiFetch('/sessions/'+encodeURIComponent(sessionId)+'/atc');setAtcStations(Array.isArray(data)?data:[]);}catch(e){setError('ATC information is temporarily unavailable. Please try again shortly.');}finally{setAtcLoading(false);}},[token,sessionId,apiFetch]);
  useEffect(()=>{
