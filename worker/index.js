@@ -217,12 +217,12 @@ export default {
             }
           }
           // Some official pages wrap the CDN image in an anchor; retain that original image too.
-          const anchors = html.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) || [];
+          const anchors = html.match(/<a\b[^>]*>[\s\S]*?<\/a>/gi) || [];
           for (const anchor of anchors) {
-            const hrefMatch = anchor.match(/\\bhref=["']([^"']+)["']/i);
-            const imageTag = (anchor.match(/<img\\b[^>]*>/i) || [])[0] || "";
-            const altMatch = imageTag.match(/\\balt=["']([^"']+)["']/i);
-            const textLabel = anchor.replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ").trim();
+            const hrefMatch = anchor.match(/\bhref=["']([^"']+)["']/i);
+            const imageTag = (anchor.match(/<img\b[^>]*>/i) || [])[0] || "";
+            const altMatch = imageTag.match(/\balt=["']([^"']+)["']/i);
+            const textLabel = anchor.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
             const alt = decodeHtml(altMatch?.[1] || textLabel);
             const href = decodeHtml(hrefMatch?.[1] || "");
             if (!href || !alt) continue;
@@ -232,7 +232,7 @@ export default {
                 const nested = imageUrl.searchParams.get("url");
                 if (nested) imageUrl = new URL(nested, "https://infiniteflight.com");
               }
-              if (!/^https?:$/.test(imageUrl.protocol) || !/(^|\\.)webcdn\\.infiniteflight\\.com$/i.test(imageUrl.hostname)) continue;
+              if (!/^https?:$/.test(imageUrl.protocol) || !/(^|\.)webcdn\.infiniteflight\.com$/i.test(imageUrl.hostname)) continue;
               const finalUrl = imageUrl.toString();
               const key = alt + "|" + finalUrl;
               if (!seen.has(key)) {
