@@ -46,3 +46,49 @@
 .ir-airline-details>b{font-size:10px;font-weight:600}
 .ir-airline-details>small{margin-left:auto;color:#91cfff;font:9px 'DM Mono',monospace}
 @media(max-width:650px){.ir-airline-mark{width:15px;height:15px;right:-6px;top:-6px}.ir-airline-mark.large{width:37px;height:37px}}
+
+
+/* Infinite Radar identity + deliberate motion system */
+.ir-brand-icon{position:relative;overflow:hidden;border:1px solid #83cfff35;background:linear-gradient(145deg,#1b4560,#10283b);box-shadow:inset 0 1px #ffffff18,0 0 22px #55baff20;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.ir-logo-svg{width:29px;height:29px;overflow:visible;filter:drop-shadow(0 0 5px #8bd5ff55)}
+.ir-logo-sweep{transform-origin:20px 20px;animation:ir-radar-sweep 4.8s linear infinite}
+.ir-brand:hover .ir-brand-icon{transform:rotate(-7deg) scale(1.06);box-shadow:inset 0 1px #ffffff25,0 0 27px #55baff45}
+.ir-brand b{transition:letter-spacing .3s,color .3s}
+.ir-brand:hover b{letter-spacing:1.7px;color:#b9e5ff}
+@keyframes ir-radar-sweep{to{transform:rotate(360deg)}}
+@keyframes ir-panel-in{from{opacity:0;transform:translate3d(-12px,8px,0) scale(.985);filter:blur(5px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes ir-topbar-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ir-row-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ir-marker-pulse{0%,100%{box-shadow:0 2px 10px #000b,0 0 0 0 #8bd5ff00}50%{box-shadow:0 2px 10px #000b,0 0 0 5px #8bd5ff16}}
+.ir-topbar{animation:ir-topbar-in .65s cubic-bezier(.2,.75,.25,1) both}
+.ir-rail{animation:ir-panel-in .7s .08s cubic-bezier(.2,.75,.25,1) both}
+.ir-traffic,.ir-details,.ir-reopen,.ir-layer-pop{animation:ir-panel-in .42s cubic-bezier(.2,.8,.25,1) both}
+.ir-flight-row,.ir-feature-button{animation:ir-row-in .38s cubic-bezier(.2,.75,.25,1) both}
+.ir-list>.ir-flight-row:nth-child(1),.ir-list>.ir-feature-button:nth-child(1){animation-delay:.025s}
+.ir-list>.ir-flight-row:nth-child(2),.ir-list>.ir-feature-button:nth-child(2){animation-delay:.05s}
+.ir-list>.ir-flight-row:nth-child(3),.ir-list>.ir-feature-button:nth-child(3){animation-delay:.075s}
+.ir-list>.ir-flight-row:nth-child(4),.ir-list>.ir-feature-button:nth-child(4){animation-delay:.1s}
+.ir-list>.ir-flight-row:nth-child(5),.ir-list>.ir-feature-button:nth-child(5){animation-delay:.125s}
+.ir-plane{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,background .28s;animation:ir-marker-pulse 3.6s ease-in-out infinite}
+.ir-plane:hover{transform:scale(1.18);z-index:3}
+.ir-plane:active{transform:scale(.9)}
+.ir-plane.active{animation:none;transform:scale(1.2)}
+.ir-rail button,.ir-icon-btn,.ir-refresh,.ir-tabs button,.ir-map-actions button,.ir-layer-pop button,.ir-follow,.ir-primary,.ir-reopen,.ir-flight-row,.ir-feature-button{transition:transform .24s cubic-bezier(.2,.8,.25,1),background .25s,border-color .25s,color .25s,box-shadow .25s}
+.ir-rail button:hover{transform:translateY(-2px) scale(1.06)}
+.ir-rail button:active,.ir-icon-btn:active,.ir-map-actions button:active,.ir-layer-pop button:active,.ir-reopen:active,.ir-follow:active,.ir-primary:active,.ir-refresh:active{transform:scale(.93)}
+.ir-flight-row:active,.ir-feature-button:active{transform:scale(.985);background:#1b3449}
+.ir-tabs button:active{transform:translateY(1px) scale(.96)}
+.ir-icon-btn:hover,.ir-map-actions button:hover{box-shadow:0 5px 18px #68c5ff18}
+.ir-primary{box-shadow:0 5px 18px #3f9ed01c}
+.ir-primary:hover,.ir-follow:hover{transform:translateY(-2px);box-shadow:0 9px 22px #3f9ed033}
+.ir-search{transition:border-color .3s,box-shadow .3s,background .3s}
+.ir-search:focus-within{background:#142438}
+.ir-server{transition:border-color .25s,background .25s}
+.ir-server:focus-within{border-color:#83cfff88;background:#172a3d}
+.ir-live i{animation:ir-live-pulse 2s ease-in-out infinite}
+@keyframes ir-live-pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #5bd7a200}50%{opacity:.7;box-shadow:0 0 0 5px #5bd7a225}}
+.ir-details{transform-origin:bottom right}
+.ir-settings{animation:ir-panel-in .3s cubic-bezier(.2,.8,.25,1) both}
+.ir-error,.ir-toast{animation:ir-panel-in .28s cubic-bezier(.2,.8,.25,1) both}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd5ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.ir-logo-sweep,.ir-plane,.ir-live i{animation:none!important}}
