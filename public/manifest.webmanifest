@@ -1,0 +1,12 @@
+{
+  "name":"Infinite Radar",
+  "short_name":"Infinite Radar",
+  "start_url":"/",
+  "display":"standalone",
+  "background_color":"#07111c",
+  "theme_color":"#0b1b2b",
+  "icons":[
+    {"src":"/favicon.svg?v=4","sizes":"any","type":"image/svg+xml","purpose":"any"},
+    {"src":"/favicon.svg?v=4","sizes":"any","type":"image/svg+xml","purpose":"maskable"}
+  ]
+}
