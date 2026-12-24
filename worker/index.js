@@ -167,13 +167,36 @@ export default {
         const fleetHtml = await fleetResponse.text();
         const changelogHtml = changelogResponse.ok ? await changelogResponse.text() : "";
         const images = [];
+        const seen = new Set();
+        const decodeHtml = value => String(value || "").replace(/&amp;/g, "&").replace(/&#x2F;/gi, "/").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
         const collect = (html, source) => {
           const tags = html.match(/<img\b[^>]*>/gi) || [];
           for (const tag of tags) {
-            const alt = (tag.match(/\balt=["']([^"']+)["']/i) || [])[1] || "";
-            const src = (tag.match(/\b(?:src|data-src)=["']([^"']+)["']/i) || [])[1] || "";
-            const decoded = src.replace(/&amp;/g, "&");
-            if (alt && decoded && /webcdn\.infiniteflight\.com/.test(decoded)) images.push({ alt, url: decoded.startsWith("/") ? "https://infiniteflight.com" + decoded : decoded, source });
+            const attr = name => {
+              const match = tag.match(new RegExp("\\b" + name + "=[\\\"']([^\\\"']+)[\\\"']", "i"));
+              return match ? decodeHtml(match[1]) : "";
+            };
+            const alt = attr("alt");
+            const candidates = [attr("src"), attr("data-src"), attr("data-lazy-src"), attr("data-original")];
+            const srcset = attr("srcset");
+            if (srcset) candidates.push(...srcset.split(",").map(item => item.trim().split(/\\s+/)[0]));
+            for (const candidate of candidates) {
+              if (!candidate) continue;
+              try {
+                let imageUrl = new URL(candidate, "https://infiniteflight.com");
+                if (imageUrl.pathname.includes("/_next/image")) {
+                  const nested = imageUrl.searchParams.get("url");
+                  if (nested) imageUrl = new URL(nested, "https://infiniteflight.com");
+                }
+                if (!/^https?:$/.test(imageUrl.protocol) || !/(^|\\.)webcdn\\.infiniteflight\\.com$/i.test(imageUrl.hostname)) continue;
+                const finalUrl = imageUrl.toString();
+                const key = alt + "|" + finalUrl;
+                if (alt && !seen.has(key)) {
+                  seen.add(key);
+                  images.push({ alt, url: finalUrl, source });
+                }
+              } catch {}
+            }
           }
         };
         collect(fleetHtml, "fleet");
