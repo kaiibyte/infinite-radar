@@ -48,6 +48,7 @@ async function getAccessToken(env) {
 
 function cacheSeconds(path) {
   if (path === "/sessions") return 60;
+  if (path === "/aircraft" || path === "/aircraft/liveries") return 3600;
   if (/^\/sessions\/[^/]+\/flights$/.test(path)) return 15;
   if (/\/route$/.test(path)) return 30;
   if (/\/flightplan$/.test(path)) return 45;
@@ -57,6 +58,7 @@ function cacheSeconds(path) {
 
 function allowedPath(path, method) {
   if (method === "GET" && path === "/sessions") return true;
+  if (method === "GET" && (path === "/aircraft" || path === "/aircraft/liveries")) return true;
   if (method === "GET" && /^\/sessions\/[^/]+\/flights$/.test(path)) return true;
   if (method === "GET" && /^\/sessions\/[^/]+\/flights\/[^/]+\/(route|flightplan)$/.test(path)) return true;
   if (method === "GET" && /^\/sessions\/[^/]+\/atc$/.test(path)) return true;
@@ -153,6 +155,32 @@ export default {
           mode: "server-to-server",
           error: "Live flight data is temporarily unavailable. Please try again shortly.",
         }, 502);
+      }
+    }
+    if (url.pathname === "/api/fleet-images") {
+      try {
+        const [fleetResponse, changelogResponse] = await Promise.all([
+          fetch("https://infiniteflight.com/fleet", { headers: { accept: "text/html" } }),
+          fetch("https://infiniteflight.com/changelog", { headers: { accept: "text/html" } }),
+        ]);
+        if (!fleetResponse.ok) throw new Error("Official fleet image source unavailable.");
+        const fleetHtml = await fleetResponse.text();
+        const changelogHtml = changelogResponse.ok ? await changelogResponse.text() : "";
+        const images = [];
+        const collect = (html, source) => {
+          const tags = html.match(/<img\b[^>]*>/gi) || [];
+          for (const tag of tags) {
+            const alt = (tag.match(/\balt=["']([^"']+)["']/i) || [])[1] || "";
+            const src = (tag.match(/\b(?:src|data-src)=["']([^"']+)["']/i) || [])[1] || "";
+            const decoded = src.replace(/&amp;/g, "&");
+            if (alt && decoded && /webcdn\.infiniteflight\.com/.test(decoded)) images.push({ alt, url: decoded.startsWith("/") ? "https://infiniteflight.com" + decoded : decoded, source });
+          }
+        };
+        collect(fleetHtml, "fleet");
+        collect(changelogHtml, "changelog");
+        return json({ result: images }, 200, { "cache-control": "public, max-age=3600" });
+      } catch (error) {
+        return json({ error: "Official aircraft images are temporarily unavailable." }, 502);
       }
     }
     if (!url.pathname.startsWith("/api/")) {
