@@ -463,3 +463,18 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
  .ir-map-actions{right:14px!important}
  .ir-layer-pop{right:60px!important}
 }
+
+
+/* Clickable airport information card */
+.ir-airport-details{z-index:24}
+.ir-airport-details .ir-details-top h2{font-size:28px;letter-spacing:.04em}
+.ir-airport-details .ir-details-top p{max-width:240px;line-height:1.45}
+.ir-airport-location{display:flex;align-items:center;gap:9px;padding:12px 0;color:#b9c5ce;font-size:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ir-airport-location svg{flex:none;color:#b6a477}
+.ir-airport-note{margin-top:13px;padding:10px 11px;border:1px solid rgba(180,155,104,.16);border-radius:10px;background:rgba(120,98,55,.07);color:#8e9aa3;font-size:10px;line-height:1.55}
+.ir-airport-details .ir-metrics{margin-top:14px}
+.ir-airport-details .ir-follow{margin-top:14px}
+.ir-airport-details .ir-details-top{padding-bottom:13px}
+@media(max-width:650px){
+ .ir-airport-details{left:12px!important;right:12px!important;bottom:82px!important;width:auto!important;max-height:52vh;overflow:auto}
+}
