@@ -1507,3 +1507,8 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
  .ir-ident-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  .ir-ident-strip b{font-size:9px!important}
 }
+
+/* Neutral fallback badge when no verified airline logo is available. */
+.ir-airline-badge.fallback{background:#f7f9fc!important;border-color:#d8e1ea!important}
+.ir-airline-badge.fallback>span{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;color:#23394c!important}
+.ir-airline-badge.fallback svg{width:13px!important;height:13px!important;stroke-width:2.3!important}
