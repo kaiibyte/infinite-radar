@@ -32,3 +32,17 @@
 @media(max-width:650px){.ir-topbar{top:8px;left:8px;right:8px;height:53px;gap:8px;padding:0 9px}.ir-brand{min-width:0;gap:7px}.ir-brand-icon{width:31px;height:31px}.ir-brand b{font-size:13px}.ir-brand small{font-size:6px}.ir-search{height:34px;padding:0 8px}.ir-search input{font-size:10px}.ir-search input::placeholder{font-size:0}.ir-search input::placeholder{content:'Search flights'}.ir-search kbd,.ir-server,.ir-live{display:none}.ir-topbar>.ir-icon-btn{width:31px;height:31px}.ir-rail{top:69px;bottom:10px;left:7px;width:43px;gap:4px;padding:8px 0}.ir-rail button{width:32px;height:32px}.ir-rail-label{font-size:6px}.ir-traffic{top:auto;left:7px;right:7px;bottom:8px;width:auto;height:min(47dvh,390px);border-radius:13px}.ir-panel-head{padding:12px 13px 9px}.ir-panel-head h1{font-size:23px}.ir-panel-head p{font-size:9px}.ir-panel-toolbar{height:39px}.ir-details{left:58px;right:7px;bottom:calc(min(47dvh,390px) + 15px);width:auto;max-height:40dvh;padding:12px}.ir-details-top h2{font-size:23px}.ir-aircraft-type{margin:9px 0;padding:8px}.ir-route{margin:2px 0 10px}.ir-metrics{gap:5px}.ir-metrics>div{padding:7px}.ir-metrics b{font-size:10px}.ir-coordinates{margin:9px 0}.ir-follow{height:34px}.ir-map-actions{top:69px;right:8px}.ir-map-actions button{width:33px;height:33px}.ir-reopen{top:69px;left:57px;height:35px}.ir-attribution{left:58px;bottom:3px;font-size:6px}.ir-error{bottom:12px;font-size:9px}.ir-toast{bottom:58px}.ir-settings{padding:16px}}
 @media(max-width:390px){.ir-brand b{font-size:11px}.ir-brand small{font-size:5px}.ir-brand-icon{width:28px;height:28px}.ir-details{left:7px;bottom:calc(min(47dvh,390px) + 14px);max-height:37dvh}.ir-rail{width:39px;left:5px}.ir-rail button{width:29px;height:29px}.ir-traffic{left:5px;right:5px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* Airline branding on map markers and flight details */
+.ir-plane{position:relative}
+.ir-airline-mark{width:16px;height:16px;position:absolute;right:-7px;top:-7px;display:grid;place-items:center;overflow:hidden;border:1px solid #e8f5ff;border-radius:50%;background:#f7fbff;color:#142b3d;box-shadow:0 2px 7px #000b;font:700 6px 'DM Mono',monospace;line-height:1}
+.ir-airline-mark img{width:100%;height:100%;object-fit:contain;padding:1px}
+.ir-airline-mark b{font-size:6px}
+.ir-airline-mark.large{position:static;width:43px;height:43px;flex:none;border-radius:11px;font-size:10px}
+.ir-airline-mark.large b{font-size:10px}
+.ir-airline-details{display:flex;align-items:center;gap:8px;margin:-7px 0 14px;padding:0 2px;color:#e2edf7}
+.ir-airline-details>span{color:#7e91a5;font:8px 'DM Mono',monospace;letter-spacing:.6px}
+.ir-airline-details>b{font-size:10px;font-weight:600}
+.ir-airline-details>small{margin-left:auto;color:#91cfff;font:9px 'DM Mono',monospace}
+@media(max-width:650px){.ir-airline-mark{width:15px;height:15px;right:-6px;top:-6px}.ir-airline-mark.large{width:37px;height:37px}}
