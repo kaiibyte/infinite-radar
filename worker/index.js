@@ -159,6 +159,11 @@ export default {
     }
     if (url.pathname === "/api/fleet-images") {
       try {
+        const aircraftName = (url.searchParams.get("aircraft") || "").trim();
+        const cache = caches.default;
+        const cacheKey = new Request(new URL("/__fleet_images" + url.search, url.origin));
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
         const [fleetResponse, changelogResponse] = await Promise.all([
           fetch("https://infiniteflight.com/fleet", { headers: { accept: "text/html" } }),
           fetch("https://infiniteflight.com/changelog", { headers: { accept: "text/html" } }),
@@ -166,6 +171,12 @@ export default {
         if (!fleetResponse.ok) throw new Error("Official fleet image source unavailable.");
         const fleetHtml = await fleetResponse.text();
         const changelogHtml = changelogResponse.ok ? await changelogResponse.text() : "";
+        let aircraftHtml = "";
+        if (aircraftName) {
+          const slug = aircraftName.replace(/\\s*\\([^)]*\\)/g, "").replace(/^(Airbus|Boeing|Bombardier|Embraer|Cessna|Piper|Daher|Lockheed|McDonnell Douglas|Fairchild Republic|CubCrafters)\\s+/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const aircraftResponse = await fetch("https://infiniteflight.com/fleet/" + slug, { headers: { accept: "text/html" } });
+          if (aircraftResponse.ok) aircraftHtml = await aircraftResponse.text();
+        }
         const images = [];
         const seen = new Set();
         const decodeHtml = value => String(value || "").replace(/&amp;/g, "&").replace(/&#x2F;/gi, "/").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -201,7 +212,10 @@ export default {
         };
         collect(fleetHtml, "fleet");
         collect(changelogHtml, "changelog");
-        return json({ result: images }, 200, { "cache-control": "public, max-age=3600" });
+        if (aircraftHtml) collect(aircraftHtml, "aircraft-liveries");
+        const response = json({ result: images }, 200, { "cache-control": "public, max-age=3600" });
+        await cache.put(cacheKey, response.clone());
+        return response;
       } catch (error) {
         return json({ error: "Official aircraft images are temporarily unavailable." }, 502);
       }
