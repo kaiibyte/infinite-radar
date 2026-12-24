@@ -46,7 +46,9 @@ function App(){
  const follow=()=>{if(selected&&mapRef.current?.getMap?.())mapRef.current.getMap().flyTo({center:[selected.lng,selected.lat],zoom:Math.max(mapRef.current.getZoom(),6),duration:900});};
  useEffect(()=>{const fn=e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){e.preventDefault();document.querySelector('.ir-search input')?.focus();}if(e.key==='Escape'){setMapLayersOpen(false);}};window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn);},[]);
  const heading=TOOLS.find(t=>t[0]===activeTool)?.[1]||'Live traffic';
- return <main className="ir-app">
+ const now=new Date();
+ const holidayTheme=(now.getMonth()===11&&now.getDate()>=24)||(now.getMonth()===0&&now.getDate()<=1);
+ return <main className={"ir-app"+(holidayTheme?" ir-holiday-theme":"")}>
   <MapGL ref={mapRef} initialViewState={{longitude:112,latitude:22,zoom:2.7}} minZoom={1.5} maxZoom={17} mapStyle={mapFallback?FALLBACK_MAP_STYLE:(mapStyle==='dark'?'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json':'https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json')} onError={()=>{if(!mapFallback){setMapFallback(true);setNotice('Switched to backup map tiles');}}} attributionControl dragRotate={false} pitchWithRotate={false} touchPitch={false} className="ir-map">
    <NavigationControl position="bottom-right" showCompass={false}/><FitMap mapRef={mapRef} flight={selected}/>
    {showRoutes&&route.length>1&&<Source id="flight-route" type="geojson" data={{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:route.map(p=>[p[1],p[0]])}}}><Layer id="flight-route-line" type="line" paint={{'line-color':'#86c8ff','line-width':2.6,'line-opacity':.9}}/></Source>}
