@@ -44,7 +44,7 @@ function App(){
  const selectedLivery=liveryFor(selected);
  const routeOrigin=selected?.from&&selected.from!=='----'?selected.from:(flightPlanItems[0]?.identifier||flightPlanItems[0]?.name||'—');
  const routeDestination=selected?.to&&selected.to!=='----'?selected.to:(flightPlanItems.length?(flightPlanItems.at(-1)?.identifier||flightPlanItems.at(-1)?.name||'—'):'—');
- const assetText=value=>String(value||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+ const assetText=value=>String(value||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,'');
  const selectedAircraftKey=assetText(selectedAircraft?.name||selected?.aircraft);
  const selectedLiveryKey=assetText(selectedLivery?.liveryName);
  const selectedPhoto=selectedLivery&&selectedLiveryKey?officialImages.find(x=>{const alt=assetText(x.alt);return alt.includes('livery')&&alt.includes(selectedLiveryKey)&&(!selectedAircraftKey||alt.includes(selectedAircraftKey));}):null;
