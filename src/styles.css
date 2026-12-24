@@ -896,3 +896,9 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
  .ir-app.ir-holiday-theme::after{animation:none!important}
  .ir-official-gallery-link,.ir-flight-row,.ir-rail button{transition:none!important}
 }
+
+.ir-map-actions button.active{background:linear-gradient(145deg,#e1efe0,#f7ebd6)!important;color:#34764f!important;border-color:#bcd5b9!important;box-shadow:0 7px 18px rgba(42,83,48,.18)!important}
+.ir-map-actions button:disabled{opacity:.42!important}
+.ir-feed-status{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+.ir-feed-status>span:first-child{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+@media(max-width:650px){.ir-map-actions{gap:6px!important}.ir-map-actions button{width:37px!important;height:37px!important}}
