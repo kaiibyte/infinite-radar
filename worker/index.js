@@ -188,7 +188,7 @@ export default {
                   const nested = imageUrl.searchParams.get("url");
                   if (nested) imageUrl = new URL(nested, "https://infiniteflight.com");
                 }
-                if (!/^https?:$/.test(imageUrl.protocol) || !/(^|\\.)webcdn\\.infiniteflight\\.com$/i.test(imageUrl.hostname)) continue;
+                if (!/^https?:$/.test(imageUrl.protocol) || !/(^|\.)webcdn\.infiniteflight\.com$/i.test(imageUrl.hostname)) continue;
                 const finalUrl = imageUrl.toString();
                 const key = alt + "|" + finalUrl;
                 if (alt && !seen.has(key)) {
