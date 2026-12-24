@@ -50,6 +50,7 @@ function FitMap({ mapRef, flight }) {
 }
 function App() {
   const [showSettings, setShowSettings] = useState(false);
+  const [trafficPanelOpen, setTrafficPanelOpen] = useState(true);
   const [activeTool, setActiveTool] = useState('traffic');
   const [atcStations, setAtcStations] = useState([]);
   const [atcLoading, setAtcLoading] = useState(false);
@@ -256,7 +257,7 @@ function App() {
     </header>
 
     <nav className="wp-rail">
-      <button className={activeTool==='traffic'?'selected':''} onClick={()=>setActiveTool('traffic')} title="Live traffic"><Plane size={18}/></button>
+      <button className={activeTool==='traffic'?'selected':''} onClick={()=>{setActiveTool('traffic');setTrafficPanelOpen(v=>!v);}} title={trafficPanelOpen?'Hide live traffic':'Show live traffic'}><Plane size={18}/></button>
       <button className={activeTool==='atc'?'selected':''} onClick={()=>setActiveTool('atc')} title="Active ATC"><RadioTower size={18}/></button>
       <button className={activeTool==='fleet'?'selected':''} onClick={()=>setActiveTool('fleet')} title="Fleet board"><PlaneTakeoff size={18}/></button>
       <button className={activeTool==='airports'?'selected':''} onClick={()=>setActiveTool('airports')} title="Airports"><MapPin size={18}/></button>
@@ -272,8 +273,8 @@ function App() {
       <span className="rail-brand">IR</span>
     </nav>
 
-    <aside className="wp-traffic-panel">
-      <div className="wp-panel-heading"><div><small>INFINITE FLIGHT · MULTIPLAYER</small><h1>{({traffic:'Live traffic',atc:'Active ATC',fleet:'Fleet board',airports:'Airports',tracked:'Most tracked',stats:'Live statistics',friends:'Friends',events:'Community events',landings:'Landing watch',replay:'Flight replay'})[activeTool]||'Live traffic'} <span>{activeTool==='atc'?atcStations.length:visibleFlights.length}</span></h1></div><button className="wp-panel-icon" onClick={()=>setFiltersOpen(v=>!v)} title="Filters"><SlidersHorizontal size={17}/></button></div>
+    {trafficPanelOpen&&<aside className="wp-traffic-panel">
+      <div className="wp-panel-heading"><div><small>INFINITE FLIGHT · MULTIPLAYER</small><h1>{({traffic:'Live traffic',atc:'Active ATC',fleet:'Fleet board',airports:'Airports',tracked:'Most tracked',stats:'Live statistics',friends:'Friends',events:'Community events',landings:'Landing watch',replay:'Flight replay'})[activeTool]||'Live traffic'} <span>{activeTool==='atc'?atcStations.length:visibleFlights.length}</span></h1></div><div className="wp-panel-actions"><button className="wp-panel-icon" onClick={()=>setFiltersOpen(v=>!v)} title="Filters"><SlidersHorizontal size={17}/></button><button className="wp-panel-icon wp-close-panel" onClick={()=>setTrafficPanelOpen(false)} title="Close traffic panel" aria-label="Close traffic panel"><X size={17}/></button></div></div>
       <div className="wp-panel-tabs"><button className={activeTool==='traffic'?'active':''} onClick={()=>setActiveTool('traffic')}>Flights</button><button className={activeTool==='atc'?'active':''} onClick={()=>setActiveTool('atc')}>ATC</button><button className={activeTool==='fleet'?'active':''} onClick={()=>setActiveTool('fleet')}>Fleet</button><span className="wp-count">{visibleFlights.length} aircraft</span></div>
       {filtersOpen&&<div className="wp-filter-drawer"><label>SERVER<select value={server} onChange={e=>setServer(e.target.value)}>{SERVER_TYPES.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label><label>MAP STYLE<select value={mapStyle} onChange={e=>setMapStyle(e.target.value)}><option value="dark">Night</option><option value="light">Light</option></select></label><label className="wp-check"><input type="checkbox" checked={showRoutes} onChange={e=>setShowRoutes(e.target.checked)}/> Show selected route</label></div>}
       <div className="wp-list-meta"><span><i/>{token?'LIVE SESSION':'RADAR PREVIEW'}</span><span>{lastUpdate?lastUpdate.toLocaleTimeString():'—'}</span></div>
@@ -292,7 +293,8 @@ function App() {
         {activeTool==='stats'&&<div className="wp-stat-grid"><div><small>LIVE AIRCRAFT</small><b>{flights.length}</b></div><div><small>VISIBLE RESULTS</small><b>{visibleFlights.length}</b></div><div><small>AIRCRAFT TYPES</small><b>{fleetSummary.length}</b></div><div><small>ACTIVE AIRPORTS</small><b>{airportSummary.length}</b></div><div><small>SELECTED SERVER</small><b>{activeSession?.name||'All sessions'}</b></div><div><small>LAST UPDATE</small><b>{lastUpdate?lastUpdate.toLocaleTimeString():'Waiting'}</b></div></div>}
       </div>
       <div className="wp-panel-footer"><span><i/>{token?'Shared live feed':'INFINITE RADAR'}</span><button onClick={refresh} disabled={!token||loading}><RefreshCw size={14}/>{loading?'Updating':'Refresh'}</button></div>
-    </aside>
+    </aside>}
+    {!trafficPanelOpen&&<button className="wp-reopen-panel" onClick={()=>setTrafficPanelOpen(true)} title="Show live traffic"><Plane size={16}/> Live traffic</button>}
 
     <div className="wp-map-tools"><button onClick={()=>setFiltersOpen(v=>!v)} title="Map layers"><Layers size={17}/></button><button onClick={()=>selected&&mapRef.current?.flyTo({center:[selected.lng,selected.lat],zoom:Math.max(mapRef.current.getZoom(),6),duration:900})} title="Center selected aircraft" disabled={!selected}><Crosshair size={17}/></button></div>
     {selected&&<aside className="wp-flight-panel">
