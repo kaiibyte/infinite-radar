@@ -120,7 +120,43 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/health") {
       const configured = Boolean(env.IF_CLIENT_ID && env.IF_CLIENT_SECRET);
-      return json({ ok: true, configured, mode: "server-to-server" });
+      if (!configured) {
+        return json({
+          ok: false,
+          configured: false,
+          connected: false,
+          mode: "server-to-server",
+          error: "The private Infinite Flight server-to-server credentials are missing from this Cloudflare Worker.",
+        }, 503);
+      }
+      try {
+        const accessToken = await getAccessToken(env);
+        const upstream = await fetch(API + "/sessions", {
+          headers: { authorization: "Bearer " + accessToken, accept: "application/json" },
+        });
+        const payload = await upstream.json().catch(() => ({}));
+        if (!upstream.ok || (payload.errorCode !== undefined && payload.errorCode !== 0)) {
+          throw new Error(payload.message || payload.error_description || `Infinite Flight API check failed (HTTP ${upstream.status}).`);
+        }
+        const sessions = payload.result ?? payload.data ?? [];
+        return json({
+          ok: true,
+          configured: true,
+          connected: true,
+          authenticated: true,
+          mode: "server-to-server",
+          sessionCount: Array.isArray(sessions) ? sessions.length : null,
+        });
+      } catch (error) {
+        return json({
+          ok: false,
+          configured: true,
+          connected: false,
+          authenticated: false,
+          mode: "server-to-server",
+          error: error?.message || "Infinite Flight server-to-server authentication failed.",
+        }, 502);
+      }
     }
     if (!url.pathname.startsWith("/api/")) {
       if (env.ASSETS) return env.ASSETS.fetch(request);
