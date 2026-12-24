@@ -193,3 +193,47 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
 @media(max-width:900px){.ir-topbar{left:9px;right:9px;top:9px;height:58px;padding:0 11px}.ir-brand{min-width:155px}.ir-traffic{top:80px;left:70px;width:min(355px,calc(100vw - 90px))}.ir-rail{top:80px;left:9px;bottom:9px}.ir-details{right:9px;bottom:9px;width:300px}}
 @media(max-width:650px){.ir-topbar{top:7px;left:7px;right:7px;height:52px;padding:0 8px;gap:7px;border-radius:12px}.ir-brand{min-width:0}.ir-brand-icon{width:30px;height:30px}.ir-brand b{font-size:12px}.ir-brand small{font-size:6px}.ir-search{height:34px;min-width:0}.ir-traffic{top:auto;left:6px;right:6px;bottom:6px;width:auto;height:min(50dvh,420px);border-radius:14px}.ir-rail{top:66px;left:6px;width:42px;bottom:auto;padding:7px 0;border-radius:12px}.ir-rail button{width:31px;height:31px}.ir-panel-head{padding:11px 12px 8px}.ir-panel-head h1{font-size:23px}.ir-panel-head p{font-size:9px}.ir-welcome{margin:0 8px 8px;padding:10px}.ir-welcome-copy>b{font-size:12px}.ir-welcome-copy>p{font-size:8px}.ir-welcome-points span{font-size:7px}.ir-panel-toolbar{height:40px;padding:0 8px}.ir-tabs button{padding:7px 8px;font-size:9px}.ir-sort-control{gap:4px;font-size:7px}.ir-sort-control select{max-width:78px;padding:6px 17px 6px 6px;font-size:9px}.ir-refresh{width:31px;height:30px;overflow:hidden;gap:0;font-size:0;padding:0;justify-content:center}.ir-feed-status{height:28px;margin:0 8px;font-size:7px}.ir-list{padding:5px 6px}.ir-flight-row{min-height:58px;margin:3px 0;padding:7px}.ir-details{left:54px;right:6px;bottom:calc(min(50dvh,420px) + 12px);width:auto;max-height:39dvh;padding:10px;border-radius:12px}.ir-details-top h2{font-size:23px}.ir-aircraft-type{margin:8px 0;padding:7px}.ir-metrics{gap:5px}.ir-metrics>div{padding:7px}.ir-metrics b{font-size:10px}.ir-coordinates{margin:8px 0}.ir-follow{height:34px}.ir-map-actions{top:66px;right:7px}.ir-map-actions button{width:32px;height:32px}.ir-attribution{left:54px;bottom:3px;font-size:6px}.ir-error{bottom:calc(min(50dvh,420px) + 12px);left:50%;font-size:9px}}
 @media(max-width:390px){.ir-brand b{font-size:10px}.ir-brand small{font-size:5px}.ir-search input::placeholder{font-size:0}.ir-rail{width:38px}.ir-rail button{width:28px;height:28px}.ir-details{left:6px;bottom:calc(min(50dvh,420px) + 10px)}}
+
+
+/* iPad map-first bottom-dock layout */
+@media (min-width:651px) and (max-width:1100px){
+ .ir-topbar{top:10px;left:12px;right:12px;height:62px;padding:0 15px;gap:12px;border-radius:17px;background:linear-gradient(110deg,#0b1b2bf5,#14283bf2);border:1px solid #9bd9ff30;box-shadow:0 12px 40px #0008,inset 0 1px #ffffff12;backdrop-filter:blur(26px)}
+ .ir-brand{min-width:175px}
+ .ir-search{max-width:none;flex:1}
+ .ir-server{height:40px}
+ .ir-rail{top:84px;left:12px;right:12px;bottom:auto;width:auto;height:48px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:0 10px;border-radius:13px;border:1px solid #a6d9f022;background:#0b1928eF;box-shadow:0 8px 26px #0006;backdrop-filter:blur(20px);overflow-x:auto;scrollbar-width:none}
+ .ir-rail::-webkit-scrollbar{display:none}
+ .ir-rail-label{display:none}
+ .ir-rail button{width:36px;height:36px;flex:0 0 36px;border-radius:10px}
+ .ir-traffic{left:12px;right:12px;bottom:12px;top:auto;width:auto;height:clamp(300px,39vh,410px);border:1px solid #a9dfff2b;border-radius:18px;background:linear-gradient(160deg,#0b1927f8,#08131ff7);box-shadow:0 20px 60px #0009;backdrop-filter:blur(26px)}
+ .ir-panel-head{padding:13px 18px 9px}
+ .ir-panel-head h1{font-size:24px}
+ .ir-panel-head p{font-size:10px;margin-top:4px}
+ .ir-welcome{display:none}
+ .ir-panel-toolbar{height:43px}
+ .ir-feed-status{height:29px}
+ .ir-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:4px;padding:7px 10px}
+ .ir-flight-row{min-width:0;min-height:58px;margin:0;padding:7px 9px}
+ .ir-empty{grid-column:1/-1}
+ .ir-panel-foot{height:30px}
+ .ir-details{right:18px;bottom:calc(clamp(300px,39vh,410px) + 24px);width:min(340px,42vw);max-height:30vh;padding:13px;border-radius:15px}
+ .ir-details-top h2{font-size:25px}
+ .ir-aircraft-type{margin:8px 0;padding:8px}
+ .ir-metrics{gap:6px}
+ .ir-metrics>div{padding:8px}
+ .ir-map-actions{top:145px;right:16px}
+ .ir-layer-pop{top:145px;right:64px}
+ .ir-attribution{left:14px;bottom:calc(clamp(300px,39vh,410px) + 18px)}
+ .ir-reopen{top:auto;left:12px;bottom:14px}
+}
+@media (min-width:651px) and (max-width:800px){
+ .ir-brand{min-width:145px}
+ .ir-brand b{font-size:13px}
+ .ir-brand small{font-size:6px}
+ .ir-server-label{display:none}
+ .ir-server{padding:0 8px}
+ .ir-server select{max-width:92px}
+ .ir-traffic{height:clamp(285px,40vh,370px)}
+ .ir-list{grid-template-columns:1fr}
+ .ir-details{bottom:calc(clamp(285px,40vh,370px) + 22px);width:min(310px,45vw)}
+}
