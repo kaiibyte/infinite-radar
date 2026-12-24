@@ -161,7 +161,7 @@ export default {
       try {
         const aircraftName = (url.searchParams.get("aircraft") || "").trim();
         const cache = caches.default;
-        const cacheKey = new Request(new URL("/__fleet_images" + url.search, url.origin));
+        const cacheKey = new Request(new URL("/__fleet_images_v2" + url.search, url.origin));
         const cached = await cache.match(cacheKey);
         if (cached) return cached;
         const pages = await Promise.all([
