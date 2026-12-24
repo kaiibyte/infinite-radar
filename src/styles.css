@@ -333,12 +333,12 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
  box-shadow:0 0 22px rgba(61,166,111,.22),inset 0 1px rgba(255,255,255,.22)!important;
 }
 .ir-holiday-theme .ir-logo-svg{color:#e6d5a5!important;filter:drop-shadow(0 0 7px rgba(79,190,130,.38))}
-.ir-holiday-theme .ir-eyebrow,.ir-holiday-theme .ir-holiday-theme .ir-rail-label{color:#d8c18b!important}
+.ir-holiday-theme .ir-eyebrow,.ir-holiday-theme .ir-rail-label{color:#d8c18b!important}
 .ir-holiday-theme .ir-server,.ir-holiday-theme .ir-refresh,.ir-holiday-theme .ir-icon-btn,.ir-holiday-theme .ir-aircraft-dot{
  background:linear-gradient(145deg,#173c35,#112a30)!important;
  border-color:rgba(112,190,142,.32)!important;
 }
-.ir-holiday-theme .ir-tabs button.active,.ir-holiday-theme .ir-holiday-theme .ir-rail button.active{
+.ir-holiday-theme .ir-tabs button.active,.ir-holiday-theme .ir-rail button.active{
  background:linear-gradient(145deg,#205e47,#174335)!important;
  border-color:rgba(124,205,153,.62)!important;
  color:#e8f7e9!important;
