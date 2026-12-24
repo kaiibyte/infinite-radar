@@ -94,10 +94,7 @@ async function proxyApi(request, env, url, path) {
     const body = await upstream.text();
     const headers = { "content-type": upstream.headers.get("content-type") || "application/json" };
     if (!upstream.ok) {
-      return new Response(body || JSON.stringify({ error: "Infinite Flight API request failed." }), {
-        status: upstream.status,
-        headers: { ...headers, "cache-control": "no-store" },
-      });
+      return json({ error: "Live flight data is temporarily unavailable. Please try again shortly." }, 502);
     }
     const response = new Response(body, {
       status: 200,
@@ -126,7 +123,7 @@ export default {
           configured: false,
           connected: false,
           mode: "server-to-server",
-          error: "The private Infinite Flight server-to-server credentials are missing from this Cloudflare Worker.",
+          error: "Live flight data is temporarily unavailable. Please try again shortly.",
         }, 503);
       }
       try {
@@ -154,7 +151,7 @@ export default {
           connected: false,
           authenticated: false,
           mode: "server-to-server",
-          error: error?.message || "Infinite Flight server-to-server authentication failed.",
+          error: "Live flight data is temporarily unavailable. Please try again shortly.",
         }, 502);
       }
     }
@@ -169,7 +166,8 @@ export default {
     try {
       return await proxyApi(request, env, url, path);
     } catch (error) {
-      return json({ error: error?.message || "Unexpected Worker error." }, 502);
+      console.error("Infinite Radar upstream request failed:", error?.message || "Unknown error");
+      return json({ error: "Live flight data is temporarily unavailable. Please try again shortly." }, 502);
     }
   },
 };
