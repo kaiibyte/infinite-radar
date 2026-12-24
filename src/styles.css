@@ -1464,3 +1464,46 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
 .ir-holiday-theme .ir-eyebrow,.ir-holiday-theme .ir-rail-label{color:#ffd979!important}
 .ir-holiday-theme .ir-panel-head h1,.ir-holiday-theme .ir-flight-main b,.ir-holiday-theme .ir-details h2{color:#f1f6fb!important}
 @media(max-width:650px){.ir-ident-strip{gap:6px}.ir-ident-strip>span{padding:7px}.ir-ident-strip b{font-size:10px}}
+
+
+/* Radar-style aircraft and airline markers: remove the decorative map pin. */
+.ir-flight-marker{
+ position:relative!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:0!important;
+ min-width:32px!important;padding:0!important;background:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ filter:drop-shadow(0 1px 3px #000c)!important;cursor:pointer!important
+}
+.ir-airline-badge{
+ display:grid!important;place-items:center!important;position:relative!important;
+ width:23px!important;height:23px!important;min-width:23px!important;
+ padding:2px!important;margin-bottom:-1px!important;border-radius:5px!important;
+ background:#fff!important;border:1px solid #dbe4eb!important;
+ box-shadow:0 1px 5px #0009!important;overflow:hidden!important
+}
+.ir-airline-badge img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important}
+.ir-airline-badge>span{
+ display:none!important;font:800 8px/1 system-ui,sans-serif!important;
+ letter-spacing:-.2px!important;color:#152638!important
+}
+.ir-airline-badge.fallback>span{display:block!important}
+.ir-aircraft-symbol{
+ display:grid!important;place-items:center!important;width:32px!important;height:32px!important;
+ margin-top:-1px!important;color:#ffd21f!important;
+ transform:rotate(var(--flight-heading))!important;transform-origin:50% 50%!important;
+ filter:drop-shadow(0 0 2px #111)!important
+}
+.ir-aircraft-symbol svg{width:31px!important;height:31px!important;filter:drop-shadow(0 1px 2px #000b)!important}
+.ir-flight-marker.active .ir-airline-badge{box-shadow:0 0 0 2px #ffd43b,0 2px 8px #000c!important}
+.ir-flight-marker.active .ir-aircraft-symbol{color:#fff16a!important;filter:drop-shadow(0 0 5px #ffd43b)!important}
+.ir-flight-marker:hover{transform:scale(1.12)!important;filter:drop-shadow(0 3px 6px #000e)!important}
+.ir-ident-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ir-ident-strip>span{min-width:0!important}
+.ir-ident-strip b{font-size:10px!important;line-height:1.3!important}
+@media(max-width:650px){
+ .ir-airline-badge{width:20px!important;height:20px!important;min-width:20px!important}
+ .ir-aircraft-symbol{width:27px!important;height:27px!important}
+ .ir-aircraft-symbol svg{width:27px!important;height:27px!important}
+ .ir-ident-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .ir-ident-strip b{font-size:9px!important}
+}
