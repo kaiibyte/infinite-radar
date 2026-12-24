@@ -164,13 +164,20 @@ export default {
         const cacheKey = new Request(new URL("/__fleet_images" + url.search, url.origin));
         const cached = await cache.match(cacheKey);
         if (cached) return cached;
-        const [fleetResponse, changelogResponse] = await Promise.all([
-          fetch("https://infiniteflight.com/fleet", { headers: { accept: "text/html" } }),
-          fetch("https://infiniteflight.com/changelog", { headers: { accept: "text/html" } }),
-        ]);
-        if (!fleetResponse.ok) throw new Error("Official fleet image source unavailable.");
-        const fleetHtml = await fleetResponse.text();
-        const changelogHtml = changelogResponse.ok ? await changelogResponse.text() : "";
+        const pages = await Promise.all([
+          ["fleet", "https://infiniteflight.com/fleet"],
+          ["changelog", "https://infiniteflight.com/changelog"],
+          ["release-26-6", "https://infiniteflight.com/blog/infinite-flight-26-6"],
+          ["release-26-5", "https://infiniteflight.com/blog/infinite-flight-26-5"],
+          ["release-26-4", "https://infiniteflight.com/blog/infinite-flight-26-4-and-the-a321neo"],
+        ].map(async ([source, pageUrl]) => {
+          try {
+            const response = await fetch(pageUrl, { headers: { accept: "text/html" } });
+            return [source, response.ok ? await response.text() : ""];
+          } catch { return [source, ""]; }
+        }));
+        const fleetHtml = pages.find(([source]) => source === "fleet")?.[1] || "";
+        if (!fleetHtml) throw new Error("Official fleet image source unavailable.");
         let aircraftHtml = "";
         if (aircraftName) {
           const slug = aircraftName.replace(/\s*\([^)]*\)/g, "").replace(/^(Airbus|Boeing|Bombardier|Embraer|Cessna|Piper|Daher|Lockheed|McDonnell Douglas|Fairchild Republic|CubCrafters)\s+/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -209,9 +216,33 @@ export default {
               } catch {}
             }
           }
+          // Some official pages wrap the CDN image in an anchor; retain that original image too.
+          const anchors = html.match(/<a\\b[^>]*>[\\s\\S]*?<\\/a>/gi) || [];
+          for (const anchor of anchors) {
+            const hrefMatch = anchor.match(/\\bhref=["']([^"']+)["']/i);
+            const imageTag = (anchor.match(/<img\\b[^>]*>/i) || [])[0] || "";
+            const altMatch = imageTag.match(/\\balt=["']([^"']+)["']/i);
+            const textLabel = anchor.replace(/<[^>]+>/g, " ").replace(/\\s+/g, " ").trim();
+            const alt = decodeHtml(altMatch?.[1] || textLabel);
+            const href = decodeHtml(hrefMatch?.[1] || "");
+            if (!href || !alt) continue;
+            try {
+              let imageUrl = new URL(href, "https://infiniteflight.com");
+              if (imageUrl.pathname.includes("/_next/image")) {
+                const nested = imageUrl.searchParams.get("url");
+                if (nested) imageUrl = new URL(nested, "https://infiniteflight.com");
+              }
+              if (!/^https?:$/.test(imageUrl.protocol) || !/(^|\\.)webcdn\\.infiniteflight\\.com$/i.test(imageUrl.hostname)) continue;
+              const finalUrl = imageUrl.toString();
+              const key = alt + "|" + finalUrl;
+              if (!seen.has(key)) {
+                seen.add(key);
+                images.push({ alt, url: finalUrl, source });
+              }
+            } catch {}
+          }
         };
-        collect(fleetHtml, "fleet");
-        collect(changelogHtml, "changelog");
+        for (const [source, html] of pages) if (html) collect(html, source);
         if (aircraftHtml) collect(aircraftHtml, "aircraft-liveries");
         const response = json({ result: images }, 200, { "cache-control": "public, max-age=3600" });
         await cache.put(cacheKey, response.clone());
