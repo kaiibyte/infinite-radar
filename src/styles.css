@@ -1431,3 +1431,36 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
  .ir-map-actions{top:58px!important;right:6px!important}
  .ir-attribution{display:none!important}
 }
+
+/* Final dark radar override: neutralize the old cream winter palette. */
+:root{color-scheme:dark!important;--bg:#07111c!important;--panel:#0b1622!important;--panel2:#102131!important;--line:#ffffff18!important;--muted:#91a6b9!important;--text:#f1f6fb!important;--accent:#ffd43b!important;--green:#69e0b0!important}
+.ir-app{background:#050b12!important;color:#f1f6fb!important}
+.ir-topbar,.ir-traffic,.ir-rail,.ir-details,.ir-layer-pop,.ir-search-results{color:#eef5fa!important;background:rgba(7,16,26,.97)!important;border:1px solid rgba(170,205,226,.18)!important;box-shadow:0 18px 50px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.045)!important}
+.ir-brand,.ir-brand b{color:#f2f6fa!important}.ir-brand small{color:#91a6b9!important}
+.ir-brand-icon{background:linear-gradient(145deg,#17384b,#0b1b29)!important;border-color:#ffd43b55!important;color:#ffd43b!important}
+.ir-search{background:#071421!important;border-color:#ffffff20!important;color:#9eb1c1!important}.ir-search input{color:#f1f6fb!important}.ir-search input::placeholder{color:#8095a7!important}
+.ir-server,.ir-refresh,.ir-icon-btn,.ir-aircraft-dot{background:#102233!important;border-color:#ffffff1c!important;color:#dce9f2!important}
+.ir-server select{background:transparent!important;color:#f1f6fb!important}
+.ir-rail button{color:#a6b7c5!important}.ir-rail button.active,.ir-tabs button.active{background:#183247!important;border-color:#ffd43b55!important;color:#ffe17a!important}
+.ir-panel-head h1,.ir-flight-main b,.ir-details h2,.ir-metrics b{color:#f1f6fb!important}
+.ir-panel-head p,.ir-flight-main small,.ir-flight-main>span,.ir-empty p{color:#9aafc0!important}
+.ir-flight-row{background:#102131!important;color:#e8f1f7!important}.ir-flight-row:hover,.ir-flight-row.active{background:#173147!important;border-color:#ffd43b55!important}
+.ir-flight-alt b{color:#ffe17a!important}.ir-airline-badge{background:#f6f8fa!important;color:#172534!important}
+.ir-aircraft-symbol{color:#ffd43b!important;filter:drop-shadow(0 0 5px #ffd43b99)}.ir-aircraft-symbol svg{fill:#ffd43b!important}
+.ir-airline-details,.ir-ident-strip{color:#eaf2f8!important}.ir-airline-details>span,.ir-ident-strip small{color:#8ea4b6!important}
+.ir-ident-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.ir-ident-strip>span{display:grid;gap:4px;min-width:0;padding:9px 10px;border:1px solid #ffffff17;border-radius:9px;background:#102131}
+.ir-ident-strip small{font:700 8px 'DM Mono',monospace;letter-spacing:.8px}.ir-ident-strip b{overflow-wrap:anywhere;color:#ffe17a;font-size:11px}
+.ir-aircraft-photo-placeholder{color:#9aafc0!important;background:linear-gradient(135deg,#102131,#172b3b)!important}
+.ir-follow{background:linear-gradient(110deg,#284d63,#19384b)!important;color:#f3f8fc!important;border-color:#ffd43b55!important}
+.ir-feed-status,.ir-panel-foot{color:#9aafc0!important}
+.ir-map-actions button,.ir-layer-pop button{background:#0b1927!important;color:#dce9f2!important}
+.ir-search-results button{color:#eaf2f8!important}.ir-search-results small{color:#91a6b9!important}
+.ir-error{background:#1c2025!important;color:#f4e4ce!important}
+.ir-holiday-theme{background:#050b12!important}
+.ir-holiday-theme .ir-topbar,.ir-holiday-theme .ir-traffic,.ir-holiday-theme .ir-rail,.ir-holiday-theme .ir-details{background:rgba(7,16,26,.97)!important}
+.ir-holiday-theme .ir-map-actions button{background:#0b1927!important}
+.ir-holiday-theme .ir-brand-icon{background:linear-gradient(145deg,#17384b,#0b1b29)!important;color:#ffd43b!important}
+.ir-holiday-theme .ir-eyebrow,.ir-holiday-theme .ir-rail-label{color:#ffd979!important}
+.ir-holiday-theme .ir-panel-head h1,.ir-holiday-theme .ir-flight-main b,.ir-holiday-theme .ir-details h2{color:#f1f6fb!important}
+@media(max-width:650px){.ir-ident-strip{gap:6px}.ir-ident-strip>span{padding:7px}.ir-ident-strip b{font-size:10px}}
