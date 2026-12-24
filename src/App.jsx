@@ -74,7 +74,7 @@ function App(){
     {activeTool==='fleet'&&fleetSummary.map(([name,count])=><Feature key={name} icon={PlaneTakeoff} title={name} detail="Currently airborne" meta={count+' aircraft'}/> )}
     {activeTool==='airports'&&airportSummary.map(([code,count])=><button className="ir-feature ir-feature-button" key={code} onClick={()=>{setQuery(code);chooseTool('traffic')}}><span className="ir-feature-icon"><MapPin size={17}/></span><span><b>{code}</b><small>Departure / arrival in current traffic</small></span><em>{count} flights</em></button>)}
     undefined
-    {activeTool==='stats'&&<div className="ir-stats">{[['LIVE AIRCRAFT',flights.length],['VISIBLE RESULTS',visibleFlights.length],['AIRCRAFT TYPES',fleetSummary.length],['AIRPORTS',airportSummary.length],['SESSION',activeSession?.name||'All sessions'],['LAST UPDATE',lastUpdate?lastUpdate.toLocaleTimeString():'Waiting']].map(([k,v])=><div key={k}><small>{k}</small><b>{v}</b></div>)}</div>}
+    {activeTool==='stats'&&<div className="ir-stats">{[['LIVE AIRCRAFT',flights.length],['VISIBLE RESULTS',visibleFlights.length],['AIRCRAFT TYPES',fleetSummary.length],['AIRPORTS',airportSummary.length],['SESSION',activeSession?.name||(server==='casual'?'Casual':'Training')+' · waiting'],['LAST UPDATE',lastUpdate?lastUpdate.toLocaleTimeString():'Waiting']].map(([k,v])=><div key={k}><small>{k}</small><b>{v}</b></div>)}</div>}
    </div>
    <footer className="ir-panel-foot"><span><i/>{token?'PUBLIC RADAR':'RADAR PREVIEW'}</span><span>{flights.length} aircraft in feed</span></footer>
   </section>:<button className="ir-reopen" onClick={()=>setPanelOpen(true)}><Plane size={16}/> Show traffic panel</button>}
