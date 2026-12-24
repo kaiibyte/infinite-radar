@@ -164,13 +164,16 @@ export default {
         const cacheKey = new Request(new URL("/__fleet_images_v2" + url.search, url.origin));
         const cached = await cache.match(cacheKey);
         if (cached) return cached;
-        const pages = await Promise.all([
-          ["fleet", "https://infiniteflight.com/fleet"],
-          ["changelog", "https://infiniteflight.com/changelog"],
-          ["release-26-6", "https://infiniteflight.com/blog/infinite-flight-26-6"],
-          ["release-26-5", "https://infiniteflight.com/blog/infinite-flight-26-5"],
-          ["release-26-4", "https://infiniteflight.com/blog/infinite-flight-26-4-and-the-a321neo"],
-        ].map(async ([source, pageUrl]) => {
+        const pageSources = aircraftName
+          ? [["fleet", "https://infiniteflight.com/fleet"]]
+          : [
+              ["fleet", "https://infiniteflight.com/fleet"],
+              ["changelog", "https://infiniteflight.com/changelog"],
+              ["release-26-6", "https://infiniteflight.com/blog/infinite-flight-26-6"],
+              ["release-26-5", "https://infiniteflight.com/blog/infinite-flight-26-5"],
+              ["release-26-4", "https://infiniteflight.com/blog/infinite-flight-26-4-and-the-a321neo"],
+            ];
+        const pages = await Promise.all(pageSources.map(async ([source, pageUrl]) => {
           try {
             const response = await fetch(pageUrl, { headers: { accept: "text/html" } });
             return [source, response.ok ? await response.text() : ""];
