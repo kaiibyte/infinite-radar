@@ -522,3 +522,145 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
 .ir-filed-plan li{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #7de0c02b;border-radius:6px;background:#10282a;color:#d8eee7;font:10px 'DM Mono',monospace}
 .ir-filed-plan li small{color:#8bb8a9;font-size:8px}
 .ir-filed-plan-empty{margin-top:14px;padding:10px;border:1px solid #ffffff12;border-radius:8px;color:#84939c;font-size:10px;line-height:1.5}
+
+
+/* Infinite Radar winter refresh — warm paper surfaces, clear hierarchy, restrained color. */
+:root{
+ color-scheme:light;
+ --bg:#e8eee8;--panel:#fbf8ef;--panel2:#f2eee3;--line:rgba(54,76,61,.14);
+ --muted:#748176;--text:#26382f;--accent:#477d68;--green:#36865f;
+}
+.ir-app{background:#dfe8df;color:#26382f}
+.ir-topbar,.ir-traffic,.ir-rail,.ir-details,.ir-layer-pop,.ir-search-results{
+ color:#26382f!important;
+ background:rgba(250,248,240,.96)!important;
+ border:1px solid rgba(91,113,86,.24)!important;
+ box-shadow:0 18px 48px rgba(24,42,31,.18),inset 0 1px rgba(255,255,255,.95)!important;
+ backdrop-filter:blur(24px) saturate(1.3)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.3)!important;
+}
+.ir-topbar{background:rgba(251,249,242,.96)!important}
+.ir-brand{color:#263c31!important}
+.ir-brand b{color:#253b30!important}
+.ir-brand small{color:#748474!important}
+.ir-brand-icon{background:linear-gradient(145deg,#e8dfc4,#d9e7d8)!important;border-color:#c8b887!important;color:#466c58!important;box-shadow:inset 0 1px #fff,0 5px 15px #425f491b!important}
+.ir-logo-svg{filter:none!important}
+.ir-search{background:#fffdf7!important;border-color:#d8dfd3!important;color:#728174!important}
+.ir-search input{color:#26382f!important}
+.ir-search input::placeholder{color:#89958a!important}
+.ir-search kbd{color:#738274!important;border-color:#d7dfd5!important}
+.ir-server{background:#f2f3e9!important;border-color:#d7ddcf!important;color:#506b58!important}
+.ir-server-label{color:#7b8978!important}
+.ir-server select{color:#304638!important}
+.ir-server option,.ir-filters option{background:#fbf8ef!important;color:#26382f!important}
+.ir-live{color:#a66c3d!important}
+.ir-live.online{color:#347b58!important}
+.ir-icon-btn,.ir-map-actions button{background:#f1f2e9!important;border-color:#d6ded2!important;color:#4f6656!important;box-shadow:0 4px 12px #334d3612!important}
+.ir-rail{background:rgba(249,247,238,.96)!important}
+.ir-rail-label,.ir-eyebrow{color:#8a7951!important}
+.ir-rail button{color:#718174!important}
+.ir-rail button:hover,.ir-rail button.active{background:linear-gradient(145deg,#e1eee3,#f2e8d1)!important;color:#2f7656!important}
+.ir-panel-head h1,.ir-details-top h2{color:#263b30!important}
+.ir-panel-head p,.ir-details-top p{color:#718073!important}
+.ir-panel-head h1 em{background:#e6efe5!important;border-color:#cbdacb!important;color:#387354!important}
+.ir-panel-toolbar{border-color:#e0e4d9!important;background:linear-gradient(90deg,#f0f3e9,#f7f1e4)!important}
+.ir-tabs button{color:#758174!important}
+.ir-tabs button.active{color:#2e7654!important;border-bottom-color:#4c9a70!important}
+.ir-refresh{color:#55715d!important}
+.ir-feed-status{color:#7b887a!important}
+.ir-feed-status i,.ir-panel-foot i{background:#4d9a6c!important}
+.ir-list{background:transparent!important}
+.ir-flight-row{background:rgba(255,255,255,.56)!important;border-color:#e6e8de!important;color:#2e4034!important}
+.ir-flight-row:hover{background:#f0f5e9!important;border-color:#cbdcc9!important}
+.ir-flight-row.active{background:linear-gradient(100deg,#e0efe2,#f7eedb)!important;box-shadow:inset 3px 0 #4b9a70!important;border-color:#d3e3d0!important}
+.ir-aircraft-dot,.ir-feature-icon{background:#e6eee5!important;color:#477d61!important;border-color:#cfddce!important}
+.ir-flight-main b,.ir-feature b{color:#2d4135!important}
+.ir-flight-main small,.ir-feature small{color:#788679!important}
+.ir-flight-main>span{color:#64766a!important}
+.ir-flight-alt b{color:#315a43!important}
+.ir-flight-alt small{color:#849083!important}
+.ir-row-chevron{color:#8c998b!important}
+.ir-empty b{color:#2d4235!important}
+.ir-empty p{color:#748276!important}
+.ir-empty>span{background:#edf2e7!important;color:#4c8965!important;border-color:#d6e1d1!important}
+.ir-feature{color:#304437!important;border-color:#e3e7dc!important}
+.ir-feature em{color:#4a8261!important}
+.ir-stats>div,.ir-metrics>div{background:#f4f3e9!important;border-color:#dfe3d8!important}
+.ir-stats small,.ir-metrics small{color:#7c897a!important}
+.ir-stats b,.ir-metrics b{color:#2c4034!important}
+.ir-details{max-height:calc(100dvh - 112px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+.ir-aircraft-type{background:#eef2e8!important;border-color:#d9e1d4!important;color:#2d4034!important}
+.ir-aircraft-type b{color:#2b4134!important}
+.ir-aircraft-type small{color:#758477!important}
+.ir-airline-details{color:#3b5141!important}
+.ir-airline-details>span{color:#8a7951!important}
+.ir-airline-details>b{color:#2c4837!important}
+.ir-airline-details>small{color:#788579!important}
+.ir-route small,.ir-coordinates{color:#7b887b!important}
+.ir-route b,.ir-coordinates b{color:#2c4034!important}
+.ir-route-track{color:#4d9069!important}
+.ir-route-track i{background:#b9cbbb!important}
+.ir-filed-plan{background:#eaf3e9!important;border-color:#c8dfcd!important}
+.ir-filed-plan>div{color:#456f55!important}
+.ir-filed-plan>div b{color:#36845a!important}
+.ir-filed-plan li{background:#f9f8ef!important;border-color:#d0e0d1!important;color:#355641!important}
+.ir-filed-plan li small{color:#62866a!important}
+.ir-filed-plan-empty{background:#f4f1e7!important;border-color:#e2dfd4!important;color:#788477!important}
+.ir-follow,.ir-follow:hover{background:linear-gradient(110deg,#3f8a62,#b45e55)!important;border:1px solid #d9b98c!important;color:#fffdf5!important;box-shadow:0 8px 20px #3f805126!important}
+.ir-map-actions button:hover{background:#e4eee3!important;color:#347b56!important}
+.ir-layer-pop b{color:#8a7951!important}
+.ir-layer-pop button{color:#526b58!important}
+.ir-layer-pop button.active{background:#e5efe3!important;border-color:#c9ddc9!important;color:#34754f!important}
+.ir-search-results{background:rgba(251,249,242,.98)!important}
+.ir-search-results button{color:#33493a!important}
+.ir-search-results button:hover{background:#edf3e8!important}
+.ir-search-code{background:#e5eee4!important;color:#3f7756!important}
+.ir-search-airport b{color:#2c4134!important}
+.ir-search-airport small,.ir-search-empty{color:#778579!important}
+.ir-error,.ir-toast{background:#fff9ed!important;color:#5c4436!important;border-color:#e4c6aa!important;box-shadow:0 12px 30px #3c30221f!important}
+.ir-error button{color:#846e5e!important}
+.ir-attribution{color:#fff9e9!important;text-shadow:0 1px 5px #17231c}
+.ir-reopen{background:#faf8ef!important;color:#385342!important;border-color:#d1dccd!important;box-shadow:0 10px 25px #243b2b22!important}
+.ir-airport-location{color:#536b59!important;border-color:#e0e4d9!important}
+.ir-airport-note,.ir-airport-ground-status{background:#f3f1e6!important;border-color:#dfdfce!important;color:#667768!important}
+.ir-airport-photo{background:#e8ece2!important;border-color:#d5ddcf!important}
+.ir-airport-photo-placeholder{background:linear-gradient(135deg,#e7eee3,#f2e8d4)!important;color:#71816f!important}
+.ir-cluster-marker{min-width:38px;height:38px;padding:0 9px;border:2px solid #fff8e9;border-radius:50%;background:linear-gradient(145deg,#477f65,#2d5c4a);color:#fffdf3;font:700 11px 'DM Mono',monospace;box-shadow:0 3px 14px #15271f66,0 0 0 4px #e9f1dc66;cursor:pointer;transition:transform .2s}
+.ir-cluster-marker:hover{transform:scale(1.12)}
+.ir-aircraft-showcase{display:block!important;overflow:hidden;padding:0!important}
+.ir-official-aircraft-photo{display:block;width:100%;height:158px;object-fit:cover;object-position:center;background:#e1e8df;border-radius:0!important;margin:0!important}
+.ir-aircraft-photo-placeholder{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,#e8efe5,#f2e8d5);color:#6c866e}
+.ir-aircraft-photo-placeholder span{font-size:10px;color:#748374}
+.ir-showcase-caption{display:flex;flex-direction:column;gap:4px;padding:11px 12px}
+.ir-showcase-caption>span{font:700 8px 'DM Mono',monospace;letter-spacing:1px;color:#987c4e}
+.ir-showcase-caption>b{font-size:12px;color:#2e4537}
+.ir-showcase-caption>small{font-size:9px;line-height:1.45;color:#788579}
+.ir-airline-details{padding:10px 11px;border:1px solid #e1e5d9;border-radius:10px;background:#faf8ef}
+.ir-filed-plan{border-radius:12px}
+.ir-filed-plan li{border-radius:8px}
+.ir-panel-foot{border-color:#e0e4d9!important;color:#798679!important}
+.ir-app.ir-holiday-theme{
+ background:radial-gradient(ellipse at 10% 0%,#f2ead7 0,transparent 36%),radial-gradient(ellipse at 90% 100%,#dcece0 0,transparent 40%),#e8eee8!important;
+}
+.ir-holiday-theme .ir-topbar,.ir-holiday-theme .ir-traffic,.ir-holiday-theme .ir-rail,.ir-holiday-theme .ir-details{
+ background:rgba(252,249,239,.96)!important;border-color:#d8c9a7!important;
+ box-shadow:0 18px 48px rgba(47,67,49,.2),inset 0 1px #fff!important;
+}
+.ir-holiday-theme .ir-brand-icon{background:linear-gradient(145deg,#e8dfc4,#d9e7d8)!important;border-color:#c9b57c!important}
+.ir-holiday-theme .ir-logo-svg{color:#55795c!important;filter:none!important}
+.ir-holiday-theme .ir-eyebrow,.ir-holiday-theme .ir-rail-label{color:#9a7547!important}
+.ir-holiday-theme .ir-tabs button.active,.ir-holiday-theme .ir-rail button.active{background:linear-gradient(135deg,#e0eee0,#f4e7d3)!important;color:#31724f!important;border-color:#c4d9c3!important;box-shadow:none!important}
+.ir-holiday-theme .ir-flight-row.active{background:linear-gradient(100deg,#e2f0e1,#f8ebd7)!important;border-color:#c8ddc6!important}
+.ir-holiday-theme .ir-follow{background:linear-gradient(110deg,#347e56,#a94f4c)!important;color:#fff!important}
+.ir-holiday-theme .maplibregl-canvas{filter:brightness(.88) saturate(.88) contrast(1.03)}
+.ir-app.ir-holiday-theme::before{height:3px!important;background:linear-gradient(90deg,#b34e4a 0 33%,#3d7955 33% 66%,#c5a66b 66%)!important;opacity:.95!important;filter:none!important}
+.ir-app.ir-holiday-theme::after{opacity:.52!important;z-index:28!important}
+.ir-holiday-theme .ir-details{scrollbar-color:#b9cbb7 transparent}
+@media(min-width:651px){.ir-details{right:16px!important;left:auto!important}.ir-traffic{left:84px!important;width:clamp(320px,31vw,380px)!important}}
+@media(max-width:650px){
+ .ir-details{left:58px!important;right:7px!important;bottom:calc(min(50dvh,420px) + 12px)!important;width:auto!important;max-height:40dvh!important}
+ .ir-airport-details{left:10px!important;right:10px!important;bottom:78px!important;max-height:54dvh!important}
+ .ir-official-aircraft-photo{height:112px}
+ .ir-aircraft-photo-placeholder{height:112px}
+}
+@media(prefers-reduced-motion:reduce){.ir-app.ir-holiday-theme::after{animation:none!important}}
