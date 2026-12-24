@@ -77,3 +77,15 @@
 .wp-replay-card>small{color:#8392a5;font-size:10px}
 .wp-replay-card .wp-progress{width:100%;margin:8px 0 0}
 .wp-replay-card p{color:#8c9aae;font-size:10px;line-height:1.6}
+
+/* Panel controls and refined floating glass surfaces */
+.wp-panel-actions{display:flex;align-items:center;gap:7px}
+.wp-close-panel:hover{border-color:#a18aff66;background:#302a55;color:#fff}
+.wp-reopen-panel{position:absolute;z-index:520;top:82px;left:74px;display:flex;align-items:center;gap:9px;height:40px;padding:0 14px;border:1px solid #ffffff24;border-radius:9px;background:#0b121def;color:#dce5f2;box-shadow:0 10px 30px #0008;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);font-size:11px;font-weight:650;animation:radar-arrive .25s ease both}
+.wp-reopen-panel:hover{border-color:#8e7aff88;background:#20233a;color:#fff}
+.wp-traffic-panel{transition:opacity .2s ease,transform .2s ease}
+.wp-panel-heading{min-height:72px}
+.wp-panel-heading h1{letter-spacing:-.65px}
+.wp-panel-icon{transition:background .16s,border-color .16s,color .16s,transform .16s}
+.wp-panel-icon:active{transform:scale(.94)}
+@media(max-width:650px){.wp-reopen-panel{top:62px;left:8px;height:36px;padding:0 12px}.wp-panel-heading{min-height:60px}}
