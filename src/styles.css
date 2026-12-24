@@ -1111,3 +1111,53 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
 @media(prefers-reduced-motion:reduce){
  .ir-flight-row,.ir-rail button,.ir-follow{transition:none!important}
 }
+
+/* Light premium direction — replace dark chrome with warm ivory */
+.ir-topbar{
+ background:rgba(250,250,244,.96)!important;
+ border:1px solid rgba(76,100,75,.16)!important;
+ box-shadow:0 14px 42px rgba(32,49,34,.16),inset 0 1px rgba(255,255,255,.9)!important;
+}
+.ir-brand-icon{
+ background:linear-gradient(145deg,#edf3e8,#e4ecdf)!important;
+ border:1px solid #dce6d7!important;color:#477451!important;
+ box-shadow:inset 0 1px #fff!important;
+}
+.ir-brand b{color:#304a37!important}
+.ir-brand small{color:#839181!important}
+.ir-search{
+ background:#f0f3eb!important;border:1px solid #e0e7dc!important;color:#718372!important;
+}
+.ir-search:focus-within{background:#fffefa!important;border-color:#b9ceb5!important;box-shadow:0 0 0 3px rgba(91,139,93,.1)!important}
+.ir-search input{color:#304b38!important}
+.ir-search input::placeholder{color:#899688!important}
+.ir-search kbd{background:#fffefa!important;border:1px solid #e1e8de!important;color:#879487!important}
+.ir-server{background:#f0f3eb!important;border:1px solid #e0e7dc!important;color:#657b67!important}
+.ir-server-label{color:#899687!important}
+.ir-server select{color:#3c5942!important}
+.ir-live{background:#f0f3eb!important;border:1px solid #e0e7dc!important;color:#718273!important}
+.ir-live.online{color:#39764e!important;background:#edf5eb!important;border-color:#dce9d8!important}
+.ir-rail{
+ background:rgba(250,250,244,.97)!important;border:1px solid rgba(76,100,75,.16)!important;
+ box-shadow:0 14px 36px rgba(32,49,34,.15)!important;
+}
+.ir-rail-label{color:#9a8058!important}
+.ir-rail button{color:#718472!important}
+.ir-rail button:hover{background:#edf2e9!important;color:#3c6948!important}
+.ir-rail button.active{background:linear-gradient(145deg,#dcebd7,#f3ead7)!important;color:#356548!important;box-shadow:0 4px 14px rgba(52,91,59,.12),inset 0 1px #fff!important}
+.ir-map-actions{
+ background:rgba(250,250,244,.96)!important;border:1px solid rgba(76,100,75,.17)!important;
+ box-shadow:0 10px 28px rgba(32,49,34,.16)!important;
+}
+.ir-map-actions button{color:#58745d!important}
+.ir-map-actions button:hover{background:#edf2e9!important;color:#356548!important}
+.ir-map-actions button.active{background:linear-gradient(145deg,#dcebd7,#f3ead7)!important;color:#356548!important}
+.ir-reopen{background:rgba(250,250,244,.97)!important;border:1px solid rgba(76,100,75,.17)!important;color:#3d6748!important;box-shadow:0 8px 24px rgba(32,49,34,.15)!important}
+.ir-attribution{background:rgba(250,250,244,.82)!important;color:#526b55!important;border:1px solid rgba(76,100,75,.12)!important}
+.ir-error{background:rgba(255,250,242,.98)!important;color:#87504a!important}
+.ir-toast{background:rgba(250,250,244,.98)!important;color:#48664d!important}
+@media(max-width:650px){
+ .ir-topbar{background:rgba(250,250,244,.97)!important}
+ .ir-rail{background:rgba(250,250,244,.98)!important}
+ .ir-map-actions{background:rgba(250,250,244,.97)!important}
+}
