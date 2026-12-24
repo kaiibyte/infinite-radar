@@ -179,7 +179,7 @@ export default {
             const alt = attr("alt");
             const candidates = [attr("src"), attr("data-src"), attr("data-lazy-src"), attr("data-original")];
             const srcset = attr("srcset");
-            if (srcset) candidates.push(...srcset.split(",").map(item => item.trim().split(/\\s+/)[0]));
+            if (srcset) candidates.push(...srcset.split(",").map(item => item.trim().split(/\s+/)[0]));
             for (const candidate of candidates) {
               if (!candidate) continue;
               try {
