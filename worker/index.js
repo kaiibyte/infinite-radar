@@ -162,7 +162,7 @@ export default {
       try {
         const aircraftName = (url.searchParams.get("aircraft") || "").trim();
         const cache = caches.default;
-        const cacheKey = new Request(new URL("/__fleet_images_v2" + url.search, url.origin));
+        const cacheKey = new Request(new URL("/__fleet_images_v3" + url.search, url.origin));
         const cached = await cache.match(cacheKey);
         if (cached) return cached;
         const pageSources = aircraftName
@@ -248,7 +248,7 @@ export default {
         };
         for (const [source, html] of pages) if (html) collect(html, source);
         if (aircraftHtml) collect(aircraftHtml, "aircraft-liveries");
-        const response = json({ result: images }, 200, { "cache-control": "public, max-age=3600" });
+        const response = json({ result: images }, 200, { "cache-control": "public, max-age=1800" });
         await cache.put(cacheKey, response.clone());
         return response;
       } catch (error) {
