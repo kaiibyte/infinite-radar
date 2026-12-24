@@ -1512,3 +1512,18 @@ button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #8bd
 .ir-airline-badge.fallback{background:#f7f9fc!important;border-color:#d8e1ea!important}
 .ir-airline-badge.fallback>span{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;color:#23394c!important}
 .ir-airline-badge.fallback svg{width:13px!important;height:13px!important;stroke-width:2.3!important}
+
+
+/* Clear airport identifiers and compact live-aircraft cluster counters. */
+.maplibregl-map .maplibregl-canvas{cursor:grab}
+.ir-cluster-marker{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+ min-width:48px!important;height:34px!important;padding:0 10px!important;
+ border:1.5px solid rgba(255,255,255,.9)!important;border-radius:18px!important;
+ background:linear-gradient(145deg,#173c55,#0b2234)!important;color:#f5fbff!important;
+ box-shadow:0 3px 12px #000b,0 0 0 3px #8bd5ff35!important;
+ font:700 12px/1 'DM Mono',ui-monospace,monospace!important;
+}
+.ir-cluster-marker svg{flex:none;color:#ffd43b!important;stroke-width:2.4!important}
+.ir-cluster-marker b{font:800 12px/1 'DM Mono',ui-monospace,monospace!important;letter-spacing:-.3px}
+.ir-cluster-marker:hover{transform:scale(1.1)!important;background:#204d69!important}
