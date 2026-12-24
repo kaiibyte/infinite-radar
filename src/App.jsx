@@ -4,7 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { Activity, Plane, Search, Radio, Layers, X, Crosshair, SlidersHorizontal, RefreshCw, AlertCircle, MapPin, BarChart3, RadioTower, PlaneTakeoff, PlaneLanding, ChevronDown, LocateFixed } from 'lucide-react';
 
 const POLL_MS = 30000;
-const SERVER_TYPES = [{ value:'all',label:'All sessions' },{ value:'expert',label:'Expert server' },{ value:'casual',label:'Casual server' },{ value:'training',label:'Training server' }];
+const SERVER_TYPES = [{ value:'casual',label:'Casual server' },{ value:'training',label:'Training server' },{ value:'expert',label:'Expert server' }];
 const COLORS = ['#8bd5ff','#b7a4ff','#f5c47b','#82dfba','#ff9eae','#a9c4ff'];
 const FALLBACK_MAP_STYLE = {version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'}},layers:[{id:'osm-raster',type:'raster',source:'osm'}]};
 function parseResult(payload){if(payload?.errorCode&&payload.errorCode!==0)throw new Error(payload.message||('Infinite Flight API error '+payload.errorCode));return payload?.result??payload?.data??payload??[];}
@@ -19,7 +19,7 @@ function RadarLogo(){return <svg className="ir-logo-svg" viewBox="0 0 40 40" ari
 function App(){
  const [activeTool,setActiveTool]=useState('traffic'),[panelOpen,setPanelOpen]=useState(true),[filtersOpen,setFiltersOpen]=useState(false),[introVisible,setIntroVisible]=useState(true);
  const [token,setToken]=useState(''),[sessions,setSessions]=useState([]),[sessionId,setSessionId]=useState(''),[flights,setFlights]=useState([]),[selectedId,setSelectedId]=useState('');
- const [route,setRoute]=useState([]),[query,setQuery]=useState(''),[sortBy,setSortBy]=useState('altitude'),[server,setServer]=useState('all'),[mapStyle,setMapStyle]=useState('dark'),[mapFallback,setMapFallback]=useState(false),[showRoutes,setShowRoutes]=useState(true);
+ const [route,setRoute]=useState([]),[query,setQuery]=useState(''),[sortBy,setSortBy]=useState('altitude'),[server,setServer]=useState('casual'),[mapStyle,setMapStyle]=useState('dark'),[mapFallback,setMapFallback]=useState(false),[showRoutes,setShowRoutes]=useState(true);
  const [atcStations,setAtcStations]=useState([]),[atcLoading,setAtcLoading]=useState(false);
  const [loading,setLoading]=useState(false),[lastUpdate,setLastUpdate]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [mapLayersOpen,setMapLayersOpen]=useState(false);
