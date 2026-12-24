@@ -44,7 +44,7 @@ function App(){
  const assetText=value=>String(value||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9]+/g,'');
  const selectedAircraftKey=assetText(selectedAircraft?.name||selectedLivery?.aircraftName||selected?.aircraft);
  const selectedLiveryKey=assetText(selectedLivery?.liveryName);
- const selectedPhoto=selectedLiveryKey?(officialImages.find(x=>{const alt=assetText(x.alt);return alt.includes(selectedLiveryKey)&&alt.includes('livery')&&(!selectedAircraftKey||alt.includes(selectedAircraftKey));})||officialImages.find(x=>{const alt=assetText(x.alt);return alt.includes(selectedLiveryKey)&&alt.includes('livery');})):null;
+ const selectedPhoto=selectedLiveryKey&&selectedAircraftKey?officialImages.find(x=>{const alt=assetText(x.alt);return alt.includes(selectedLiveryKey)&&alt.includes('livery')&&alt.includes(selectedAircraftKey);}):null;
  const aircraftPhoto=officialImages.find(x=>x.source==='fleet'&&selectedAircraftKey&&assetText(x.alt).includes(selectedAircraftKey));
  const displayPhoto=[selectedPhoto,aircraftPhoto].find(x=>x?.url&&!failedImageUrls.includes(x.url))||null;
  useEffect(()=>{setFailedImageUrls([]);},[selected?.id]);
