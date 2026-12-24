@@ -147,13 +147,14 @@ export default {
           sessionCount: Array.isArray(sessions) ? sessions.length : null,
         });
       } catch (error) {
+        console.error("Infinite Flight health check failed:", error?.message || "Unknown error");
         return json({
           ok: false,
           configured: true,
           connected: false,
           authenticated: false,
           mode: "server-to-server",
-          error: "Live flight data is temporarily unavailable. Please try again shortly.",
+          error: String(error?.message || "Infinite Flight authentication or session check failed."),
         }, 502);
       }
     }
