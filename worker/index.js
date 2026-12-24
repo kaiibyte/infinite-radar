@@ -173,7 +173,7 @@ export default {
         const changelogHtml = changelogResponse.ok ? await changelogResponse.text() : "";
         let aircraftHtml = "";
         if (aircraftName) {
-          const slug = aircraftName.replace(/\\s*\\([^)]*\\)/g, "").replace(/^(Airbus|Boeing|Bombardier|Embraer|Cessna|Piper|Daher|Lockheed|McDonnell Douglas|Fairchild Republic|CubCrafters)\\s+/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const slug = aircraftName.replace(/\s*\([^)]*\)/g, "").replace(/^(Airbus|Boeing|Bombardier|Embraer|Cessna|Piper|Daher|Lockheed|McDonnell Douglas|Fairchild Republic|CubCrafters)\s+/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
           const aircraftResponse = await fetch("https://infiniteflight.com/fleet/" + slug, { headers: { accept: "text/html" } });
           if (aircraftResponse.ok) aircraftHtml = await aircraftResponse.text();
         }
