@@ -32,3 +32,51 @@ button{color:inherit;cursor:pointer}
 @media(max-width:900px){.topbar{grid-template-columns:205px minmax(120px,1fr) 42px;gap:12px}.feed-pill{font-size:0;padding:10px}.feed-pill i{width:8px;height:8px}.topbar-right{gap:7px}.side-panel{width:320px}.map-bottom-left{left:350px}}
 @media(max-width:640px){.radar-app{min-height:480px}.topbar{top:8px;left:8px;right:8px;height:58px;grid-template-columns:32px minmax(0,1fr) 76px;gap:8px;padding:0 9px;border-radius:13px}.mobile-menu{display:grid;width:31px;height:34px;border:0;background:transparent}.brand-mark{gap:7px}.brand-symbol{width:33px;height:33px;border-radius:10px}.brand-symbol svg{width:18px}.brand-mark b{font-size:10px;letter-spacing:1px}.brand-mark small{font-size:6px;letter-spacing:.6px}.global-search{position:absolute;top:66px;left:0;right:0;height:39px;background:rgba(8,20,31,.94)}.global-search kbd{display:none}.topbar-right{grid-column:3;gap:5px}.topbar-right .icon-button{width:32px;height:32px}.feed-pill{padding:8px}.side-panel{top:116px;left:8px;bottom:8px;width:min(340px,calc(100vw - 16px));border-radius:14px}.panel-head{padding:18px 17px 13px}.panel-head h1{font-size:20px}.main-nav{padding:0 10px 11px}.panel-content{padding:16px}.map-top-label{top:118px;right:12px}.map-bottom-left{left:10px;bottom:13px;gap:7px;padding:8px;font-size:7px}.map-bottom-left>span:last-child{display:none}.map-bottom-right{right:10px;bottom:10px}.map-bottom-right>div{font-size:8px;padding:7px}.map-bottom-right button{width:31px;height:31px}.map-disclaimer{right:10px;bottom:51px;font-size:7px}.map-controls{right:10px;bottom:92px}.selected-airport-card{right:10px;top:166px;width:min(250px,calc(100vw - 30px))}.layers-menu{top:72px;right:9px}.reopen-panel{top:117px;left:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* FlightRadar-inspired light aviation interface */
+:root{font-family:Arial,Helvetica,sans-serif;color:#24282c;background:#f4f5f6}
+.radar-app{background:#e9edf0;color:#25292d}
+.radar-app:after{background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 18%,transparent 82%,rgba(255,255,255,.12))}
+.topbar{top:0;left:0;right:0;height:64px;grid-template-columns:235px minmax(220px,1fr) 250px;gap:18px;padding:0 20px;border:0;border-bottom:1px solid #d8dadd;border-radius:0;background:#fff;backdrop-filter:none;box-shadow:0 1px 4px #17212b12}
+.brand-mark{gap:9px}.brand-symbol{width:36px;height:36px;border:0;border-radius:7px;background:#ffcc00;color:#242424}.brand-mark b{font-size:13px;letter-spacing:.55px;color:#25292d}.brand-mark small{font:8px Arial,sans-serif;letter-spacing:.8px;color:#777f86}
+.global-search{height:39px;border:1px solid #d6d9dc;border-radius:5px;background:#f7f8f9;color:#68727a}.global-search:focus-within{border-color:#d8ad00;box-shadow:0 0 0 2px #ffcc0030}.global-search input{color:#25292d;font-size:12px}.global-search input::placeholder{color:#92999f}.global-search kbd{border:1px solid #d9dcdf;border-radius:3px;color:#899198;background:#fff}
+.topbar-right{gap:9px}.feed-pill{padding:8px 10px;border:1px solid #e5d59a;border-radius:4px;background:#fff8dd;color:#806600;font:9px Arial,sans-serif;font-weight:700;letter-spacing:.25px}.feed-pill i{background:#d5a900;box-shadow:none}.feed-pill.is-connected{border-color:#b8dfc8;background:#eaf8ef;color:#287b49}.feed-pill.is-connected i{background:#35a665}
+.icon-button{border:1px solid #d9dcdf;border-radius:5px;background:#fff;color:#59636b}.icon-button:hover{background:#f3f4f5;color:#24282c}
+.side-panel{top:64px;left:0;bottom:0;width:360px;border:0;border-right:1px solid #d7dade;border-radius:0;background:#fff;backdrop-filter:none;box-shadow:2px 0 8px #17212b0d}
+.panel-head{padding:18px 17px 13px}.eyebrow{color:#899198;font:10px Arial,sans-serif;letter-spacing:.8px}.panel-head h1{font-size:19px;color:#25292d;letter-spacing:-.35px}
+.close-panel{width:29px;height:29px}
+.main-nav{grid-template-columns:1fr 1fr;padding:0 12px 12px;border-bottom:1px solid #e6e8ea}
+.main-nav button{gap:9px;padding:10px 9px;border-radius:4px;color:#68727a;font-size:11px;font-weight:600}
+.main-nav button:hover{background:#f5f6f7;color:#333}
+.main-nav button.active{border-color:#f0d45b;background:#fff7d6;color:#2d2b20}
+.main-nav button.active svg{color:#aa8700}.nav-dot{background:#e5b900;box-shadow:none}
+.panel-content{padding:17px 16px}
+.section-title{color:#7a838a;font:10px Arial,sans-serif;font-weight:700;letter-spacing:.6px}
+.count-chip{border:1px solid #e2e4e6;border-radius:3px;background:#f6f7f8;color:#636d74}
+.empty-feed,.coming-soon{padding:24px 15px 22px;border:1px solid #e5e7e9;border-radius:5px;background:#fafbfc}
+.empty-icon{width:42px;height:42px;border:0;border-radius:5px;background:#fff2bd;color:#806600}
+.empty-feed>b,.coming-soon>b{font-size:12px;color:#30353a}
+.empty-feed p,.coming-soon p{color:#7d858b;font-size:10px;line-height:1.65}
+.empty-feed small{color:#8b7100}
+.data-card{gap:10px;padding:12px;border:1px solid #eadb9c;border-radius:5px;background:#fffbed}
+.data-card-icon{width:29px;height:29px;border-radius:4px;background:#ffedaa;color:#7b6500}
+.data-card b{color:#34383b}.data-card p{color:#737c82}.data-card>svg{color:#8b7100}
+.status-row{border-bottom:1px solid #eceeef;color:#777f85}.status-row b{color:#4c555b}.status-row .muted-value{color:#987900}
+.panel-footer{padding:12px 16px;border-top:1px solid #e7e9eb;color:#92999f;font:9px Arial,sans-serif;letter-spacing:.45px}.footer-brand{color:#5e676e;font-weight:700}
+.airport-hero{border:1px solid #e2e5e7;border-radius:5px;background:#fafbfc}.airport-hero>span{border-radius:4px;background:#ffedaa;color:#594800}.airport-hero b{color:#30353a}.airport-hero small{color:#778087}
+.airport-stats div{border:1px solid #e4e6e8;border-radius:4px;background:#fafbfc}.airport-stats small{color:#858d93}.airport-stats b{color:#343a3f}
+.panel-note{color:#747d84}.subtle-button{border:1px solid #dfe2e4;border-radius:4px;background:#f7f8f9;color:#485158}
+.coming-label{color:#8a7100}
+.layers-menu{top:72px;right:16px;width:180px;border:1px solid #d9dcdf;border-radius:5px;background:#fff;box-shadow:0 5px 18px #1a28301c;backdrop-filter:none}
+.layers-menu>b{color:#7a8389;font:9px Arial,sans-serif;font-weight:700}.layers-menu button{border-radius:3px;color:#555f66}.layers-menu button.chosen{background:#fff5cc;color:#5f4c00}
+.map-controls{right:15px;bottom:50px}.maplibregl-ctrl-group{border:1px solid #cfd3d6!important;border-radius:4px!important;background:#fff!important;box-shadow:0 1px 4px #17212b24!important}.maplibregl-ctrl-group button{background-color:#fff!important}.maplibregl-ctrl-group button span{filter:none}
+.map-top-label{top:78px;right:18px;gap:7px;padding:7px 9px;border:1px solid #d9dcdf;border-radius:4px;background:#ffffffed;color:#5e6870;font:9px Arial,sans-serif;font-weight:700;letter-spacing:.55px;backdrop-filter:none}.map-cross{color:#9a7900}.map-top-label>i{background:#d8ae00}
+.map-bottom-left{left:375px;bottom:15px;gap:10px;padding:7px 9px;border:1px solid #d9dcdf;border-radius:4px;background:#ffffffed;color:#727c83;font:8px Arial,sans-serif;letter-spacing:.25px;backdrop-filter:none}.map-coord{color:#626c73}.map-coord svg{color:#987900}.map-separator{background:#d9dcdf}
+.map-bottom-right{right:15px;bottom:13px;gap:7px}.map-bottom-right>div{gap:6px;padding:7px 9px;border:1px solid #d9dcdf;border-radius:4px;background:#ffffffed;color:#4f5a61;font:9px Arial,sans-serif}.map-bottom-right>div svg{color:#9b7b00}.map-bottom-right button{width:32px;height:32px;border:1px solid #d9dcdf;border-radius:4px;background:#fff;color:#59636b}
+.map-disclaimer{right:15px;bottom:54px;color:#68737a;font:9px Arial,sans-serif;text-shadow:none}
+.selected-airport-card{right:17px;top:120px;padding:12px;border:1px solid #d9dcdf;border-radius:5px;background:#fff;backdrop-filter:none;box-shadow:0 2px 10px #17212b1c}.selected-airport-top{color:#8a7000;font:9px Arial,sans-serif;font-weight:700}.selected-airport-top button{color:#657078}.selected-airport-card>b{color:#30363b}.selected-airport-card>small{color:#7a848b}
+.reopen-panel{top:76px;left:10px;padding:9px 11px;border:1px solid #d8dcdf;border-radius:4px;background:#fff;color:#3d474e;font-size:10px;backdrop-filter:none;box-shadow:0 1px 4px #17212b18}
+.airport-pin span{border:2px solid #fff;background:#ffcc00;box-shadow:0 0 0 1px #a88700}.airport-pin b{border:1px solid #d5b000;border-radius:3px;background:#fff;color:#34383c;font:700 8px Arial,sans-serif}
+.search-results{border:1px solid #d9dcdf;border-radius:5px;background:#fff;box-shadow:0 8px 24px #17212b20;backdrop-filter:none}.search-results button:hover{background:#fff8dc}.result-code{border-radius:3px;background:#ffefb3;color:#5f4d00}.result-copy b{color:#30363a}.result-copy small{color:#778189}.result-type{color:#8a7100}.search-empty{color:#778189}
+@media(max-width:900px){.topbar{grid-template-columns:205px minmax(120px,1fr) 165px;gap:12px}.side-panel{width:330px}.map-bottom-left{left:345px}}
+@media(max-width:640px){.topbar{top:0;left:0;right:0;height:58px;grid-template-columns:32px minmax(0,1fr) 76px;gap:8px;padding:0 9px;border-radius:0}.global-search{top:64px;left:8px;right:8px;height:38px;border-radius:4px}.side-panel{top:110px;left:0;bottom:0;width:min(340px,calc(100vw - 16px));border-radius:0 7px 0 0}.map-top-label{top:110px;right:10px}.map-bottom-left{left:9px;bottom:10px}.map-bottom-right{right:9px;bottom:9px}.map-disclaimer{right:9px;bottom:48px}.map-controls{right:9px;bottom:87px}.selected-airport-card{right:9px;top:155px}.reopen-panel{top:110px;left:8px}}
