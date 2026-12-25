@@ -37,7 +37,7 @@ function csvRows(csv) {
   }).filter(Boolean);
 }
 
-function Brand(){return <div className="brand-mark"><span className="brand-symbol"><Activity size={21}/></span><span><b>INFINITE RADAR</b><small>WORLDWIDE FLIGHT TRACKING</small></span></div>}
+function Brand(){return <div className="brand-mark"><span className="brand-symbol"><Plane size={22}/></span><span><b>INFINITE RADAR</b><small>LIVE FLIGHT TRACKING</small></span></div>}
 
 function App(){
   const [activeTab,setActiveTab]=useState('Live map');
@@ -46,7 +46,7 @@ function App(){
   const [airports,setAirports]=useState([]);
   const [airportLoading,setAirportLoading]=useState(true);
   const [selectedAirport,setSelectedAirport]=useState(null);
-  const [mapStyle,setMapStyle]=useState('dark');
+  const [mapStyle,setMapStyle]=useState('light');
   const [layersOpen,setLayersOpen]=useState(false);
   const [sidebarOpen,setSidebarOpen]=useState(true);
   const [clock,setClock]=useState(new Date());
@@ -89,20 +89,20 @@ function App(){
         </div>}
       </div>
       <div className="topbar-right">
-        <div className={'feed-pill '+(feedState==='connected'?'is-connected':'')}><i/>{feedState==='connected'?'DATA CONNECTED':'DATA SOURCE NOT CONNECTED'}</div>
+        <div className={'feed-pill '+(feedState==='connected'?'is-connected':'')}><i/>{feedState==='connected'?'LIVE DATA CONNECTED':'FLIGHT DATA OFFLINE'}</div>
         <button className="icon-button" onClick={()=>setLayersOpen(v=>!v)} aria-label="Map layers"><Layers size={18}/></button>
       </div>
     </header>
 
-    {layersOpen&&<section className="layers-menu"><b>MAP APPEARANCE</b><button className={mapStyle==='dark'?'chosen':''} onClick={()=>{setMapStyle('dark');setLayersOpen(false);}}>Dark map <span/></button><button className={mapStyle==='light'?'chosen':''} onClick={()=>{setMapStyle('light');setLayersOpen(false);}}>Light map <span/></button></section>}
+    {layersOpen&&<section className="layers-menu"><b>MAP STYLE</b><button className={mapStyle==='dark'?'chosen':''} onClick={()=>{setMapStyle('dark');setLayersOpen(false);}}>Dark map <span/></button><button className={mapStyle==='light'?'chosen':''} onClick={()=>{setMapStyle('light');setLayersOpen(false);}}>Light map <span/></button></section>}
 
     <aside className={'side-panel '+(!sidebarOpen?'closed':'')}>
       <div className="panel-head"><div><span className="eyebrow">EXPLORE</span><h1>{activeTab}</h1></div><button className="icon-button close-panel" onClick={()=>setSidebarOpen(false)} aria-label="Close panel"><X size={17}/></button></div>
       <nav className="main-nav">{tabs.map(([label,Icon])=><button key={label} className={activeTab===label?'active':''} onClick={()=>{setActiveTab(label);if(label!=='Airports')setSelectedAirport(null);}}><Icon size={17}/><span>{label}</span>{label==='Live map'&&<i className="nav-dot"/>}</button>)}</nav>
       {activeTab==='Live map'?<section className="panel-content">
-        <div className="section-title"><span>LIVE AIR TRAFFIC</span><span className="count-chip">—</span></div>
-        <div className="empty-feed"><span className="empty-icon"><Plane size={23}/></span><b>Aircraft feed not connected</b><p>Connect a real-world ADS-B data provider to display live aircraft, positions and flight details here.</p></div>
-        <div className="data-card"><div className="data-card-icon"><Signal size={17}/></div><div><b>Live data setup</b><p>Provider integration is the next step. No simulated aircraft are being shown.</p></div><ArrowUpRight size={16}/></div>
+        <div className="section-title"><span>LIVE FLIGHTS</span><span className="count-chip">—</span></div>
+        <div className="empty-feed"><span className="empty-icon"><Plane size={23}/></span><b>Live aircraft data unavailable</b><p>Connect a real-world ADS-B provider to load live aircraft positions and flight information.</p></div>
+        <div className="data-card"><div className="data-card-icon"><Signal size={17}/></div><div><b>Live data setup</b><p>Real-world aircraft will appear here when a data provider is connected.</p></div><ArrowUpRight size={16}/></div>
         <div className="section-title lower"><span>MAP STATUS</span></div>
         <div className="status-row"><span>Basemap</span><b>Online</b></div>
         <div className="status-row"><span>Airport index</span><b>{airportLoading?'Loading':airports.length.toLocaleString()+' airports'}</b></div>
@@ -115,8 +115,8 @@ function App(){
     </aside>
 
     {!sidebarOpen&&<button className="reopen-panel" onClick={()=>setSidebarOpen(true)}><Menu size={17}/> Explore</button>}
-    <div className="map-top-label"><span className="map-cross"><Crosshair size={13}/></span><span>GLOBAL VIEW</span><i/></div>
-    <div className="map-bottom-left"><div className="map-coord"><Globe2 size={14}/><span>WORLDWIDE COVERAGE</span></div><span className="map-separator"/><span>NO FLIGHT POSITIONS LOADED</span></div>
+    <div className="map-top-label"><span className="map-cross"><Crosshair size={13}/></span><span>LIVE FLIGHT MAP</span><i/></div>
+    <div className="map-bottom-left"><div className="map-coord"><Globe2 size={14}/><span>WORLDWIDE COVERAGE</span></div><span className="map-separator"/><span>WAITING FOR LIVE AIRCRAFT DATA</span></div>
     <div className="map-bottom-right"><div><Clock3 size={13}/>{clock.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'UTC'})} UTC</div><button onClick={goHome} title="Reset map"><Crosshair size={16}/></button></div>
     {selectedAirport&&<div className="selected-airport-card"><div className="selected-airport-top"><span>SELECTED AIRPORT</span><button onClick={()=>setSelectedAirport(null)}><X size={15}/></button></div><b>{selectedAirport.name}</b><small>{selectedAirport.iata||selectedAirport.icao} · {[selectedAirport.city,selectedAirport.country].filter(Boolean).join(', ')}</small></div>}
     <div className="map-disclaimer"><Info size={12}/> Live aircraft data requires an external ADS-B provider.</div>
